@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="630" viewBox="0 0 1120 630">
+  <rect width="1120" height="630" rx="18" fill="#10131a"/>
+  <rect x="28" y="28" width="1064" height="574" rx="12" fill="#171b24" stroke="#30384a"/>
+  <text x="62" y="78" font-family="monospace" font-size="24" fill="#a9b7c6">default.vcl — VCL Config</text>
+  <g font-family="monospace" font-size="24">
+    <text x="62" y="132" fill="#cc7832">vcl</text><text x="116" y="132" fill="#6897bb">4.1</text><text x="166" y="132" fill="#a9b7c6">;</text>
+    <text x="62" y="188" fill="#cc7832">sub</text><text x="122" y="188" fill="#ffc66d"> vcl_backend_response</text><text x="412" y="188" fill="#a9b7c6"> {</text>
+    <text x="92" y="244" fill="#cc7832">set</text><text x="150" y="244" fill="#9876aa"> beresp.storage_hint</text><text x="430" y="244" fill="#a9b7c6"> = </text><text x="480" y="244" fill="#6a8759">"malloc"</text><text x="590" y="244" fill="#a9b7c6">;</text>
+    <path d="M150 254 h276" stroke="#ff5c57" stroke-width="4"/>
+    <text x="92" y="300" fill="#cc7832">return</text><text x="192" y="300" fill="#a9b7c6"> (</text><text x="225" y="300" fill="#ffc66d">hash</text><text x="282" y="300" fill="#a9b7c6">);</text>
+    <path d="M225 310 h55" stroke="#ff5c57" stroke-width="4"/>
+    <text x="62" y="356" fill="#a9b7c6">}</text>
+  </g>
+  <rect x="62" y="400" width="996" height="150" rx="9" fill="#202633"/>
+  <text x="86" y="442" font-family="sans-serif" font-size="22" fill="#ff6b67">● beresp.storage_hint was removed in Vinyl Cache 9.0.</text>
+  <text x="86" y="488" font-family="sans-serif" font-size="22" fill="#ffcc66">▲ return(hash) is not valid in vcl_backend_response.</text>
+  <text x="86" y="528" font-family="sans-serif" font-size="18" fill="#8f9bad">Valid actions: deliver, retry, abandon, fail</text>
+</svg>

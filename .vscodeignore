@@ -1,0 +1,16 @@
+.git/**
+.gitignore
+.github/**
+test/**
+docs/demo/**
+**/node_modules/**
+**/*.ts
+**/tsconfig*.json
+**/*.tsbuildinfo
+jest.config.js
+eslint.config.js
+package-lock.json
+client/package*.json
+server/package*.json
+docs/images/*.svg
+images/*.svg

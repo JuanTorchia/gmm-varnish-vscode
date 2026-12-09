@@ -1,0 +1,6 @@
+{
+  "VCL header": { "prefix": "vcl", "body": ["vcl 4.1;", "", "$0"], "description": "VCL 4.1 header" },
+  "Backend": { "prefix": "backend", "body": ["backend ${1:default} {", "    .host = \"${2:127.0.0.1}\";", "    .port = \"${3:8080}\";", "}"], "description": "Backend definition" },
+  "vcl_recv": { "prefix": "vcl_recv", "body": ["sub vcl_recv {", "    ${1:return (hash);}", "}"], "description": "Client request hook" },
+  "ACL": { "prefix": "acl", "body": ["acl ${1:purge} {", "    \"${2:localhost}\";", "}"], "description": "ACL definition" }
+}

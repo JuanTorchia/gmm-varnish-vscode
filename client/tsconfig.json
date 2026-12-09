@@ -1,0 +1,4 @@
+{
+  "compilerOptions": { "composite": true, "target": "ES2022", "module": "commonjs", "strict": true, "skipLibCheck": true, "outDir": "out", "rootDir": "src", "types": ["node", "vscode"] },
+  "include": ["src/**/*.ts"]
+}
