@@ -1,0 +1,30 @@
+name: Publish to Open VSX
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag
+        required: true
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.x'
+          cache: npm
+      - run: npm ci
+      - run: npm ci --prefix client
+      - run: npm ci --prefix server
+      - run: npm test
+      - run: npm run build
+      - run: npx vsce package --no-dependencies --out extension.vsix
+      - run: npx --yes ovsx@1.2.0 publish --trusted-publishing --packagePath extension.vsix --skip-duplicate
