@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const path = require('node:path');
 const vscode = require('vscode');
 
@@ -12,19 +13,29 @@ async function waitFor(probe, done, timeout = 15_000) {
   throw new Error('Timed out waiting for the VCL language server');
 }
 
+const examplesRoot = path.resolve(__dirname, '../../../examples');
+const files = ['reverse-proxy/default.vcl', 'includes/default.vcl', 'includes/backends.vcl', 'diagnostics/broken.vcl', 'migration/vinyl-9.vcl', 'completion/starter.vcl'];
+function expectedCodes(text) {
+  const match = text.match(/^# EXPECT:\s*(.+)$/m);
+  return match ? match[1].trim().split(/\s+/).sort() : [];
+}
+
 suite('VCL Config extension', () => {
-  test('starts the bundled language server and analyzes a valid VCL file', async () => {
-    const document = await vscode.workspace.openTextDocument(path.resolve(__dirname, '../../fixtures/integration/default.vcl'));
-    await vscode.window.showTextDocument(document);
-    const symbols = await waitFor(
-      () => vscode.commands.executeCommand('vscode.executeDocumentSymbolProvider', document.uri),
-      (items) => Array.isArray(items) && items.some((item) => item.name === 'vcl_recv'),
-    );
-    assert.ok(symbols.some((item) => item.name === 'default'));
-    const diagnostics = await waitFor(
-      () => vscode.languages.getDiagnostics(document.uri),
-      (items) => Array.isArray(items),
-    );
-    assert.deepEqual(diagnostics.filter((diagnostic) => diagnostic.severity <= vscode.DiagnosticSeverity.Warning), []);
+  for (const relativePath of files) {
+    test(`opens and analyzes ${relativePath}`, async () => {
+      const absolutePath = path.join(examplesRoot, relativePath);
+      const document = await vscode.workspace.openTextDocument(absolutePath);
+      await vscode.window.showTextDocument(document);
+      const expected = expectedCodes(fs.readFileSync(absolutePath, 'utf8'));
+      const diagnostics = await waitFor(() => vscode.languages.getDiagnostics(document.uri), (items) => Array.isArray(items) && (expected.length === 0 || items.length > 0));
+      const actual = diagnostics.filter((diagnostic) => diagnostic.severity <= vscode.DiagnosticSeverity.Warning).map((diagnostic) => String(diagnostic.code)).sort();
+      assert.deepEqual(actual, expected);
+    });
+  }
+
+  test('provides symbols from a documented example', async () => {
+    const document = await vscode.workspace.openTextDocument(path.join(examplesRoot, 'reverse-proxy/default.vcl'));
+    const symbols = await waitFor(() => vscode.commands.executeCommand('vscode.executeDocumentSymbolProvider', document.uri), (items) => Array.isArray(items) && items.some((item) => item.name === 'vcl_recv'));
+    assert.ok(symbols.some((item) => item.name === 'origin'));
   });
 });

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.4 — 2026-12-09
+
+- Connect each documented feature to a realistic, commented VCL example.
+- Verify every example and its expected diagnostics through the real VS Code extension host.
+- Add complete installation, compatibility, settings, troubleshooting and community guidance.
+- Align marketplace support links, repository metadata and issue intake.
+
 ## 0.1.3 — 2026-12-09
 
 - Compile the corpus-test modules before validation in the Open VSX release workflow.

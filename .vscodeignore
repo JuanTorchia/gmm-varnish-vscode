@@ -3,6 +3,7 @@
 .github/**
 scripts/**
 test/**
+examples/**
 docs/demo/**
 **/node_modules/**
 **/*.ts

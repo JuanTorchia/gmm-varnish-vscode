@@ -1,0 +1,4 @@
+{
+  "folders": [{ "path": "../../examples" }],
+  "settings": { "vcl.target": "vinyl-9.0" }
+}
