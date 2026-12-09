@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3 — 2026-12-09
+
+- Compile the corpus-test modules before validation in the Open VSX release workflow.
+
 ## 0.1.2 — 2026-12-09
 
 - Validate 100 VCL programs extracted from the upstream Varnish Cache test suite.
