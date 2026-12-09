@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.5 — 2026-12-09
+
+- Link directly to the public VCL Config listing on JetBrains Marketplace.
+
 ## 0.1.4 — 2026-12-09
 
 - Connect each documented feature to a realistic, commented VCL example.
