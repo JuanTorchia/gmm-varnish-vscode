@@ -15,7 +15,7 @@ Varnish and Vinyl Cache language intelligence for VS Code: catch invalid VCL, na
 - [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=gmm.gmm-varnish-vscode) — select **Install** or search for **VCL Config**.
 - [Open VSX Registry](https://open-vsx.org/extension/gmm/gmm-varnish-vscode) — for VSCodium, Cursor, Windsurf, Gitpod and Eclipse Theia.
 - [GMM Hub product page](https://gmmhub.net/products/vcl-config-vscode?utm_source=github&utm_medium=readme&utm_campaign=varnish-vscode).
-- Prefer IntelliJ IDEA, WebStorm or another JetBrains IDE? The signed [VCL Config for JetBrains release](https://github.com/JuanTorchia/gmm-varnish-jetbrains/releases/latest) is available while the first JetBrains Marketplace listing completes review; see its [source](https://github.com/JuanTorchia/gmm-varnish-jetbrains).
+- Prefer IntelliJ IDEA, WebStorm or another JetBrains IDE? Install [VCL Config from JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37188-vcl-config) or see its [source](https://github.com/JuanTorchia/gmm-varnish-jetbrains).
 
 Requires VS Code **1.110.0 or newer**. The language server supports VCL 4.0/4.1, Varnish Cache 7.7 and Vinyl Cache 9.0 targets.
 

@@ -2,7 +2,7 @@
   "name": "gmm-varnish-vscode",
   "displayName": "VCL Config",
   "description": "Varnish VCL 4.0/4.1 and Vinyl Cache 9.0 language support with diagnostics, completion, hover, navigation, migration checks, snippets, and formatting.",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "publisher": "gmm",
   "author": { "name": "Juan Torchia" },
   "license": "MIT",
