@@ -6,7 +6,7 @@ async function main() {
     version: process.env.VSCODE_VERSION || 'stable',
     extensionDevelopmentPath: path.resolve(__dirname, '../..'),
     extensionTestsPath: path.resolve(__dirname, 'suite/index.js'),
-    launchArgs: [path.resolve(__dirname, '../fixtures/integration'), '--disable-extensions', '--disable-workspace-trust', '--skip-welcome', '--skip-release-notes'],
+    launchArgs: [path.resolve(__dirname, 'workspace.code-workspace'), '--disable-extensions', '--disable-workspace-trust', '--skip-welcome', '--skip-release-notes'],
   });
 }
 

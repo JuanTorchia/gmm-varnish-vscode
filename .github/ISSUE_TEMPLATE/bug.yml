@@ -1,0 +1,39 @@
+name: Bug report
+description: Report reproducible incorrect behavior in VCL Config.
+title: "[Bug]: "
+labels: [bug, needs-triage]
+body:
+  - type: input
+    id: version
+    attributes: { label: Extension version, placeholder: "0.1.4" }
+    validations: { required: true }
+  - type: input
+    id: editor
+    attributes: { label: Editor and version, placeholder: "VS Code 1.110.0" }
+    validations: { required: true }
+  - type: input
+    id: os
+    attributes: { label: Operating system, placeholder: "Ubuntu 24.04 / Windows 11 / macOS 15" }
+    validations: { required: true }
+  - type: dropdown
+    id: target
+    attributes: { label: VCL target, options: [Varnish 4.0, Varnish 4.1, Varnish 7.7, Vinyl 9.0] }
+    validations: { required: true }
+  - type: textarea
+    id: sample
+    attributes: { label: Minimal VCL sample, render: vcl, description: Remove secrets and internal hostnames. }
+    validations: { required: true }
+  - type: textarea
+    id: behavior
+    attributes: { label: Expected and actual behavior }
+    validations: { required: true }
+  - type: textarea
+    id: logs
+    attributes: { label: Trace or logs, description: Enable vcl.trace.server if relevant; remove sensitive data. }
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I reproduced this with the latest release and removed sensitive information.
+          required: true
