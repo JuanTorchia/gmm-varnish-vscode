@@ -26,5 +26,7 @@ jobs:
       - run: npm ci --prefix server
       - run: npm test
       - run: npm run build
+      - run: xvfb-run -a npm run test:integration
       - run: npx vsce package --no-dependencies --out extension.vsix
+      - run: npm run package:check
       - run: npx --yes ovsx@1.2.0 publish --trusted-publishing --packagePath extension.vsix --skip-duplicate

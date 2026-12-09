@@ -22,7 +22,9 @@ jobs:
       - run: npm run compile
       - run: npm test
       - run: npm run build
+      - run: xvfb-run -a npm run test:integration
       - run: npx vsce package --no-dependencies --out extension.vsix
+      - run: npm run package:check
       - uses: azure/login@v3
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}

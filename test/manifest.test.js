@@ -2,7 +2,8 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.join(__dirname, '..');
-const server = fs.readFileSync(path.join(root, 'server/src/server.ts'), 'utf8');
+const model = fs.readFileSync(path.join(root, 'server/src/model.ts'), 'utf8');
+const validation = fs.readFileSync(path.join(root, 'server/src/validation.ts'), 'utf8');
 
 test('declares VCL and Vinyl Cache marketplace metadata', () => {
   const manifest = require('../package.json');
@@ -11,13 +12,13 @@ test('declares VCL and Vinyl Cache marketplace metadata', () => {
 });
 
 test('ships Vinyl Cache 9.0 upgrade checks', () => {
-  expect(server).toContain('beresp.storage_hint was removed in Vinyl Cache 9.0');
-  expect(server).toContain('req.ttl is deprecated in Vinyl Cache 9.0; use req.max_age');
+  expect(validation).toContain('beresp.storage_hint was removed in Vinyl Cache 9.0');
+  expect(validation).toContain('req.ttl is deprecated in Vinyl Cache 9.0; use req.max_age');
 });
 
 test('covers built-in subroutine return actions and VMOD catalogs', () => {
-  for (const name of ['vcl_recv', 'vcl_backend_response', 'vcl_deliver']) expect(server).toContain(`${name}:`);
-  expect(server).toContain("directors: ['round_robin', 'random', 'hash', 'shard']");
+  for (const name of ['vcl_recv', 'vcl_backend_response', 'vcl_deliver']) expect(model).toContain(`${name}:`);
+  expect(model).toContain("directors: ['round_robin', 'random', 'hash', 'shard', 'lookup']");
 });
 
 test('grammar is valid and highlights VCL constructs', () => {

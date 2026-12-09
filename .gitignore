@@ -6,3 +6,4 @@ server/out/
 **/*.tsbuildinfo
 *.vsix
 coverage/
+.vscode-test/

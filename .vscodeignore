@@ -1,6 +1,7 @@
 .git/**
 .gitignore
 .github/**
+scripts/**
 test/**
 docs/demo/**
 **/node_modules/**
@@ -12,5 +13,7 @@ eslint.config.js
 package-lock.json
 client/package*.json
 server/package*.json
+server/out/model.*
+server/out/validation.*
 docs/images/*.svg
 images/*.svg
