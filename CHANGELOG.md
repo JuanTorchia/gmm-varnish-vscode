@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2 — 2026-12-09
+
+- Validate 100 VCL programs extracted from the upstream Varnish Cache test suite.
+- Remove false positives for `vcl_pipe`, custom subroutines, `directors.lookup()` and `std.time()`.
+- Add a 5,100-line performance regression and test VS Code 1.110 plus stable.
+- Update development dependencies to resolve the reviewed `glob` and `minimatch` advisories.
+
 ## 0.1.1 — 2026-12-09
 
 - Update the bundled language server to 11.0.2 and `vscode-uri` to 3.2.0.
