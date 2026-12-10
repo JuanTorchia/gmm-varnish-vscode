@@ -9,7 +9,8 @@ if (!sourceRoot || !targetRoot) {
 }
 const limit = requestedLimit === 'all' ? Infinity : Number(requestedLimit);
 // Optionally keep only programs that import at least one of these VMODs.
-const importFilter = requiredImports && new RegExp(`^\\s*import\\s+(?:${requiredImports.split(',').join('|')})\\b`, 'm');
+const importFilter = requiredImports && new Set(requiredImports.split(','));
+const importsWanted = (vcl) => Array.from(vcl.matchAll(/^\s*import\s+(\w+)/gm), (match) => match[1]).some((name) => importFilter.has(name));
 
 function filesBelow(directory) {
   return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -65,7 +66,7 @@ for (const file of filesBelow(sourceRoot).sort()) {
     if (closing < 0) continue;
     let vcl = source.slice(opening + 1, closing).trim();
     command.lastIndex = closing + 1;
-    if (importFilter && !importFilter.test(vcl)) continue;
+    if (importFilter && !importsWanted(vcl)) continue;
     if (!/^\s*vcl\s+4\.[01]\s*;/m.test(vcl)) vcl = `vcl 4.1;\n\n${vcl}`;
     const relative = path.relative(sourceRoot, file).split(path.sep).join('/');
     const name = `${relative.replace(/[^A-Za-z0-9.-]+/g, '__').replace(/\.vtc$/, '')}__${++sequence}.vcl`;
