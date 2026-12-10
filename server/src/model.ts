@@ -1,4 +1,15 @@
-export type Target = 'varnish-4.0' | 'varnish-4.1' | 'varnish-7.7' | 'vinyl-9.0';
+import { vmodCatalog, VmodObject, VmodSymbol } from './vmods.generated';
+
+export const targets = ['varnish-4.0', 'varnish-4.1', 'varnish-7.7', 'vinyl-9.0', 'vinyl-9.1'] as const;
+export type Target = typeof targets[number];
+export const targetNames: Record<Target, string> = {
+  'varnish-4.0': 'VCL 4.0', 'varnish-4.1': 'VCL 4.1', 'varnish-7.7': 'Varnish Cache 7.7', 'vinyl-9.0': 'Vinyl Cache 9.0', 'vinyl-9.1': 'Vinyl Cache 9.1',
+};
+
+/** True when `target` is `minimum` or a later release. */
+export function targetAtLeast(target: Target, minimum: string): boolean {
+  return targets.indexOf(target) >= targets.indexOf(minimum as Target);
+}
 
 export interface Settings {
   target: Target;
@@ -50,10 +61,14 @@ export const variables: Record<string, { subs: readonly string[] | '*'; writable
   'now': { subs: '*', writable: false, doc: 'Current time.' },
 };
 
-export const vmods: Record<string, readonly string[]> = {
-  std: ['duration', 'integer', 'ip', 'itoa', 'log', 'querysort', 'random', 'real', 'rollback', 'set_ip', 'strlen', 'suffix', 'time', 'timestamp', 'tolower', 'toupper', 'healthy', 'port', 'collect', 'rfc_ttl'],
-  directors: ['round_robin', 'random', 'hash', 'shard', 'lookup'],
-};
+export { vmodCatalog };
+export type { VmodObject, VmodSymbol };
+
+/** A module-level function or object constructor, e.g. `std.log` or `directors.round_robin`. */
+export function vmodSymbol(moduleName: string, name: string): VmodSymbol | undefined {
+  const module = vmodCatalog[moduleName];
+  return module?.functions[name] ?? module?.objects[name];
+}
 
 export function variableInfo(variable: string): { subs: readonly string[] | '*'; writable: boolean; doc: string } | undefined {
   return variables[variable] ?? variables[variable.replace(/\.http\..+$/, '.http.*')];

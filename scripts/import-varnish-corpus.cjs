@@ -3,11 +3,14 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const [sourceRoot, targetRoot, requestedLimit = '100'] = process.argv.slice(2);
+const [sourceRoot, targetRoot, requestedLimit = '100', requiredImports] = process.argv.slice(2);
 if (!sourceRoot || !targetRoot) {
-  throw new Error('Usage: node scripts/import-varnish-corpus.cjs <varnish-cache checkout> <target> [limit]');
+  throw new Error('Usage: node scripts/import-varnish-corpus.cjs <varnish-cache or vinyl-cache checkout> <target> [limit|all] [vmod,vmod,...]');
 }
-const limit = Number(requestedLimit);
+const limit = requestedLimit === 'all' ? Infinity : Number(requestedLimit);
+// Optionally keep only programs that import at least one of these VMODs.
+const importFilter = requiredImports && new Set(requiredImports.split(','));
+const importsWanted = (vcl) => Array.from(vcl.matchAll(/^\s*import\s+(\w+)/gm), (match) => match[1]).some((name) => importFilter.has(name));
 
 function filesBelow(directory) {
   return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -53,7 +56,7 @@ function closingBrace(source, opening) {
 const extracted = [];
 for (const file of filesBelow(sourceRoot).sort()) {
   const source = fs.readFileSync(file, 'utf8');
-  const command = /^\s*varnish\s+\S+\s+[^\n{]*-vcl(?:\+backend)?[^\n{]*\{/gm;
+  const command = /^\s*(?:varnish|vinyl)\s+\S+\s+[^\n{]*-vcl(?:\+backend)?[^\n{]*\{/gm;
   let match;
   let sequence = 0;
   while ((match = command.exec(source)) && extracted.length < limit) {
@@ -62,16 +65,17 @@ for (const file of filesBelow(sourceRoot).sort()) {
     const closing = closingBrace(source, opening);
     if (closing < 0) continue;
     let vcl = source.slice(opening + 1, closing).trim();
+    command.lastIndex = closing + 1;
+    if (importFilter && !importsWanted(vcl)) continue;
     if (!/^\s*vcl\s+4\.[01]\s*;/m.test(vcl)) vcl = `vcl 4.1;\n\n${vcl}`;
     const relative = path.relative(sourceRoot, file).split(path.sep).join('/');
     const name = `${relative.replace(/[^A-Za-z0-9.-]+/g, '__').replace(/\.vtc$/, '')}__${++sequence}.vcl`;
     extracted.push({ name, source: relative, vcl: `${vcl}\n` });
-    command.lastIndex = closing + 1;
   }
   if (extracted.length >= limit) break;
 }
 
-if (extracted.length !== limit) throw new Error(`Expected ${limit} VCL blocks, found ${extracted.length}`);
+if (limit !== Infinity && extracted.length !== limit) throw new Error(`Expected ${limit} VCL blocks, found ${extracted.length}`);
 fs.mkdirSync(targetRoot, { recursive: true });
 for (const fixture of extracted) fs.writeFileSync(path.join(targetRoot, fixture.name), fixture.vcl);
 fs.copyFileSync(path.join(sourceRoot, 'LICENSE'), path.join(targetRoot, 'LICENSE'));

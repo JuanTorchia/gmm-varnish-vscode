@@ -1,0 +1,27 @@
+name: VMOD catalog drift
+
+# Fails when the bundled VMOD interfaces of the pinned Varnish Cache / Vinyl Cache
+# releases no longer match server/src/vmods.generated.ts, or when upstream tags
+# a newer Vinyl Cache release. Fix by running `npm run vmods:generate` (adding
+# the new release to scripts/generate-vmods.cjs first) and opening a PR.
+on:
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.x'
+
+      - name: Compare the VMOD catalog with Vinyl Cache upstream
+        run: npm run vmods:check

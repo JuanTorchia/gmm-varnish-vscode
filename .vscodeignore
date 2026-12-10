@@ -18,3 +18,4 @@ server/out/model.*
 server/out/validation.*
 docs/images/*.svg
 images/*.svg
+server/out/vmods.generated.*

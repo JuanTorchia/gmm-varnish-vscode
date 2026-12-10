@@ -1,8 +1,8 @@
 {
   "name": "gmm-varnish-vscode",
   "displayName": "VCL Config",
-  "description": "Varnish VCL 4.0/4.1 and Vinyl Cache 9.0 language support with diagnostics, completion, hover, navigation, migration checks, snippets, and formatting.",
-  "version": "0.1.5",
+  "description": "Varnish VCL 4.0/4.1 and Vinyl Cache 9.0/9.1 language support with diagnostics, completion, hover, navigation, migration checks, snippets, and formatting.",
+  "version": "0.2.0",
   "publisher": "gmm",
   "author": { "name": "Juan Torchia" },
   "license": "MIT",
@@ -33,13 +33,13 @@
         "vcl.target": {
           "type": "string",
           "default": "vinyl-9.0",
-          "enum": ["varnish-4.0", "varnish-4.1", "varnish-7.7", "vinyl-9.0"],
-          "enumDescriptions": ["VCL 4.0", "VCL 4.1", "Varnish Cache 7.7", "Vinyl Cache 9.0"],
+          "enum": ["varnish-4.0", "varnish-4.1", "varnish-7.7", "vinyl-9.0", "vinyl-9.1"],
+          "enumDescriptions": ["VCL 4.0", "VCL 4.1", "Varnish Cache 7.7", "Vinyl Cache 9.0", "Vinyl Cache 9.1"],
           "markdownDescription": "Runtime used for validation and upgrade checks."
         },
         "vcl.validate.enable": { "type": "boolean", "default": true, "description": "Enable live VCL diagnostics." },
         "vcl.completion.enable": { "type": "boolean", "default": true, "description": "Enable context-aware VCL completion." },
-        "vcl.upgradeChecks": { "type": "boolean", "default": true, "markdownDescription": "Check VCL for Varnish to Vinyl Cache 9.0 breaking changes and deprecations." },
+        "vcl.upgradeChecks": { "type": "boolean", "default": true, "markdownDescription": "Check VCL for Varnish to Vinyl Cache 9.x breaking changes and deprecations, including `std` functions removed in Varnish Cache 8.0." },
         "vcl.trace.server": { "type": "string", "default": "off", "enum": ["off", "messages", "verbose"], "description": "Language server trace level." }
       }
     },
@@ -58,6 +58,8 @@
     "package": "vsce package --no-dependencies",
     "package:check": "node scripts/check-vsix-contents.cjs",
     "check": "npm run lint && npm run compile && npm test && npm run build && npm run package && npm run package:check && npm run docs:settings:check",
+    "vmods:generate": "node scripts/generate-vmods.cjs",
+    "vmods:check": "node scripts/generate-vmods.cjs --check",
     "docs:settings": "node scripts/generate-readme-settings.cjs",
     "docs:settings:check": "node scripts/generate-readme-settings.cjs --check",
     "publish": "vsce publish --azure-credential --no-dependencies"

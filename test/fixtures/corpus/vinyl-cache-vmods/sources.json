@@ -1,0 +1,542 @@
+[
+  {
+    "name": "bin__vinyltest__tests__d00007__1.vcl",
+    "source": "bin/vinyltest/tests/d00007.vtc"
+  },
+  {
+    "name": "bin__vinyltest__tests__d00011__1.vcl",
+    "source": "bin/vinyltest/tests/d00011.vtc"
+  },
+  {
+    "name": "bin__vinyltest__tests__d00013__1.vcl",
+    "source": "bin/vinyltest/tests/d00013.vtc"
+  },
+  {
+    "name": "bin__vinyltest__tests__d00036__1.vcl",
+    "source": "bin/vinyltest/tests/d00036.vtc"
+  },
+  {
+    "name": "bin__vinyltest__tests__d00038__1.vcl",
+    "source": "bin/vinyltest/tests/d00038.vtc"
+  },
+  {
+    "name": "bin__vinyltest__tests__d00040__1.vcl",
+    "source": "bin/vinyltest/tests/d00040.vtc"
+  },
+  {
+    "name": "bin__vinyltest__tests__m00000__1.vcl",
+    "source": "bin/vinyltest/tests/m00000.vtc"
+  },
+  {
+    "name": "bin__vinyltest__tests__m00003__1.vcl",
+    "source": "bin/vinyltest/tests/m00003.vtc"
+  },
+  {
+    "name": "bin__vinyltest__tests__m00008__1.vcl",
+    "source": "bin/vinyltest/tests/m00008.vtc"
+  },
+  {
+    "name": "bin__vinyltest__tests__m00008__2.vcl",
+    "source": "bin/vinyltest/tests/m00008.vtc"
+  },
+  {
+    "name": "bin__vinyltest__tests__m00008__3.vcl",
+    "source": "bin/vinyltest/tests/m00008.vtc"
+  },
+  {
+    "name": "bin__vinyltest__tests__m00049__1.vcl",
+    "source": "bin/vinyltest/tests/m00049.vtc"
+  },
+  {
+    "name": "bin__vinyltest__tests__m00049__2.vcl",
+    "source": "bin/vinyltest/tests/m00049.vtc"
+  },
+  {
+    "name": "bin__vinyltest__tests__m00050__1.vcl",
+    "source": "bin/vinyltest/tests/m00050.vtc"
+  },
+  {
+    "name": "bin__vinyltest__tests__m00051__1.vcl",
+    "source": "bin/vinyltest/tests/m00051.vtc"
+  },
+  {
+    "name": "bin__vinyltest__tests__m00053__1.vcl",
+    "source": "bin/vinyltest/tests/m00053.vtc"
+  },
+  {
+    "name": "bin__vinyltest__tests__m00053__2.vcl",
+    "source": "bin/vinyltest/tests/m00053.vtc"
+  },
+  {
+    "name": "bin__vinyltest__tests__m00057__1.vcl",
+    "source": "bin/vinyltest/tests/m00057.vtc"
+  },
+  {
+    "name": "bin__vinyltest__tests__m00058__1.vcl",
+    "source": "bin/vinyltest/tests/m00058.vtc"
+  },
+  {
+    "name": "vmod__tests__blob__b00000__1.vcl",
+    "source": "vmod/tests/blob_b00000.vtc"
+  },
+  {
+    "name": "vmod__tests__blob__b00000__2.vcl",
+    "source": "vmod/tests/blob_b00000.vtc"
+  },
+  {
+    "name": "vmod__tests__blob__b00001__1.vcl",
+    "source": "vmod/tests/blob_b00001.vtc"
+  },
+  {
+    "name": "vmod__tests__blob__b00002__1.vcl",
+    "source": "vmod/tests/blob_b00002.vtc"
+  },
+  {
+    "name": "vmod__tests__blob__b00002__2.vcl",
+    "source": "vmod/tests/blob_b00002.vtc"
+  },
+  {
+    "name": "vmod__tests__blob__b00003__1.vcl",
+    "source": "vmod/tests/blob_b00003.vtc"
+  },
+  {
+    "name": "vmod__tests__blob__b00003__2.vcl",
+    "source": "vmod/tests/blob_b00003.vtc"
+  },
+  {
+    "name": "vmod__tests__blob__b00004__1.vcl",
+    "source": "vmod/tests/blob_b00004.vtc"
+  },
+  {
+    "name": "vmod__tests__blob__b00004__2.vcl",
+    "source": "vmod/tests/blob_b00004.vtc"
+  },
+  {
+    "name": "vmod__tests__blob__b00004__3.vcl",
+    "source": "vmod/tests/blob_b00004.vtc"
+  },
+  {
+    "name": "vmod__tests__blob__b00004__4.vcl",
+    "source": "vmod/tests/blob_b00004.vtc"
+  },
+  {
+    "name": "vmod__tests__blob__b00005__1.vcl",
+    "source": "vmod/tests/blob_b00005.vtc"
+  },
+  {
+    "name": "vmod__tests__blob__b00005__2.vcl",
+    "source": "vmod/tests/blob_b00005.vtc"
+  },
+  {
+    "name": "vmod__tests__blob__b00006__1.vcl",
+    "source": "vmod/tests/blob_b00006.vtc"
+  },
+  {
+    "name": "vmod__tests__blob__b00006__2.vcl",
+    "source": "vmod/tests/blob_b00006.vtc"
+  },
+  {
+    "name": "vmod__tests__blob__b00006__3.vcl",
+    "source": "vmod/tests/blob_b00006.vtc"
+  },
+  {
+    "name": "vmod__tests__blob__b00007__1.vcl",
+    "source": "vmod/tests/blob_b00007.vtc"
+  },
+  {
+    "name": "vmod__tests__blob__b00007__2.vcl",
+    "source": "vmod/tests/blob_b00007.vtc"
+  },
+  {
+    "name": "vmod__tests__blob__b00008__1.vcl",
+    "source": "vmod/tests/blob_b00008.vtc"
+  },
+  {
+    "name": "vmod__tests__blob__b00008__2.vcl",
+    "source": "vmod/tests/blob_b00008.vtc"
+  },
+  {
+    "name": "vmod__tests__blob__b00008__3.vcl",
+    "source": "vmod/tests/blob_b00008.vtc"
+  },
+  {
+    "name": "vmod__tests__blob__b00008__4.vcl",
+    "source": "vmod/tests/blob_b00008.vtc"
+  },
+  {
+    "name": "vmod__tests__blob__b00008__5.vcl",
+    "source": "vmod/tests/blob_b00008.vtc"
+  },
+  {
+    "name": "vmod__tests__blob__b00009__1.vcl",
+    "source": "vmod/tests/blob_b00009.vtc"
+  },
+  {
+    "name": "vmod__tests__blob__b00010__1.vcl",
+    "source": "vmod/tests/blob_b00010.vtc"
+  },
+  {
+    "name": "vmod__tests__blob__b00010__2.vcl",
+    "source": "vmod/tests/blob_b00010.vtc"
+  },
+  {
+    "name": "vmod__tests__blob__b00010__3.vcl",
+    "source": "vmod/tests/blob_b00010.vtc"
+  },
+  {
+    "name": "vmod__tests__blob__b00012__1.vcl",
+    "source": "vmod/tests/blob_b00012.vtc"
+  },
+  {
+    "name": "vmod__tests__blob__b00012__2.vcl",
+    "source": "vmod/tests/blob_b00012.vtc"
+  },
+  {
+    "name": "vmod__tests__blob__b00012__3.vcl",
+    "source": "vmod/tests/blob_b00012.vtc"
+  },
+  {
+    "name": "vmod__tests__blob__b00012__4.vcl",
+    "source": "vmod/tests/blob_b00012.vtc"
+  },
+  {
+    "name": "vmod__tests__blob__b00013__1.vcl",
+    "source": "vmod/tests/blob_b00013.vtc"
+  },
+  {
+    "name": "vmod__tests__blob__b00013__2.vcl",
+    "source": "vmod/tests/blob_b00013.vtc"
+  },
+  {
+    "name": "vmod__tests__blob__b00013__3.vcl",
+    "source": "vmod/tests/blob_b00013.vtc"
+  },
+  {
+    "name": "vmod__tests__blob__b00013__4.vcl",
+    "source": "vmod/tests/blob_b00013.vtc"
+  },
+  {
+    "name": "vmod__tests__cookie__b00000__1.vcl",
+    "source": "vmod/tests/cookie_b00000.vtc"
+  },
+  {
+    "name": "vmod__tests__cookie__b00001__1.vcl",
+    "source": "vmod/tests/cookie_b00001.vtc"
+  },
+  {
+    "name": "vmod__tests__cookie__b00002__1.vcl",
+    "source": "vmod/tests/cookie_b00002.vtc"
+  },
+  {
+    "name": "vmod__tests__cookie__b00003__1.vcl",
+    "source": "vmod/tests/cookie_b00003.vtc"
+  },
+  {
+    "name": "vmod__tests__cookie__b00004__1.vcl",
+    "source": "vmod/tests/cookie_b00004.vtc"
+  },
+  {
+    "name": "vmod__tests__cookie__b00005__1.vcl",
+    "source": "vmod/tests/cookie_b00005.vtc"
+  },
+  {
+    "name": "vmod__tests__cookie__b00006__1.vcl",
+    "source": "vmod/tests/cookie_b00006.vtc"
+  },
+  {
+    "name": "vmod__tests__cookie__b00007__1.vcl",
+    "source": "vmod/tests/cookie_b00007.vtc"
+  },
+  {
+    "name": "vmod__tests__cookie__b00008__1.vcl",
+    "source": "vmod/tests/cookie_b00008.vtc"
+  },
+  {
+    "name": "vmod__tests__cookie__b00009__1.vcl",
+    "source": "vmod/tests/cookie_b00009.vtc"
+  },
+  {
+    "name": "vmod__tests__cookie__b00010__1.vcl",
+    "source": "vmod/tests/cookie_b00010.vtc"
+  },
+  {
+    "name": "vmod__tests__cookie__b00011__1.vcl",
+    "source": "vmod/tests/cookie_b00011.vtc"
+  },
+  {
+    "name": "vmod__tests__cookie__b00012__1.vcl",
+    "source": "vmod/tests/cookie_b00012.vtc"
+  },
+  {
+    "name": "vmod__tests__cookie__b00013__1.vcl",
+    "source": "vmod/tests/cookie_b00013.vtc"
+  },
+  {
+    "name": "vmod__tests__cookie__r00028__1.vcl",
+    "source": "vmod/tests/cookie_r00028.vtc"
+  },
+  {
+    "name": "vmod__tests__cookie__v00000__1.vcl",
+    "source": "vmod/tests/cookie_v00000.vtc"
+  },
+  {
+    "name": "vmod__tests__directors__b00000__1.vcl",
+    "source": "vmod/tests/directors_b00000.vtc"
+  },
+  {
+    "name": "vmod__tests__directors__b00001__1.vcl",
+    "source": "vmod/tests/directors_b00001.vtc"
+  },
+  {
+    "name": "vmod__tests__directors__b00002__1.vcl",
+    "source": "vmod/tests/directors_b00002.vtc"
+  },
+  {
+    "name": "vmod__tests__directors__b00002__2.vcl",
+    "source": "vmod/tests/directors_b00002.vtc"
+  },
+  {
+    "name": "vmod__tests__directors__b00003__1.vcl",
+    "source": "vmod/tests/directors_b00003.vtc"
+  },
+  {
+    "name": "vmod__tests__directors__b00004__1.vcl",
+    "source": "vmod/tests/directors_b00004.vtc"
+  },
+  {
+    "name": "vmod__tests__directors__b00005__1.vcl",
+    "source": "vmod/tests/directors_b00005.vtc"
+  },
+  {
+    "name": "vmod__tests__directors__b00006__1.vcl",
+    "source": "vmod/tests/directors_b00006.vtc"
+  },
+  {
+    "name": "vmod__tests__directors__b00007__1.vcl",
+    "source": "vmod/tests/directors_b00007.vtc"
+  },
+  {
+    "name": "vmod__tests__directors__c00000__1.vcl",
+    "source": "vmod/tests/directors_c00000.vtc"
+  },
+  {
+    "name": "vmod__tests__directors__c00001__1.vcl",
+    "source": "vmod/tests/directors_c00001.vtc"
+  },
+  {
+    "name": "vmod__tests__directors__c00002__1.vcl",
+    "source": "vmod/tests/directors_c00002.vtc"
+  },
+  {
+    "name": "vmod__tests__directors__c00003__1.vcl",
+    "source": "vmod/tests/directors_c00003.vtc"
+  },
+  {
+    "name": "vmod__tests__directors__c00004__1.vcl",
+    "source": "vmod/tests/directors_c00004.vtc"
+  },
+  {
+    "name": "vmod__tests__directors__c00005__1.vcl",
+    "source": "vmod/tests/directors_c00005.vtc"
+  },
+  {
+    "name": "vmod__tests__directors__c00006__1.vcl",
+    "source": "vmod/tests/directors_c00006.vtc"
+  },
+  {
+    "name": "vmod__tests__directors__c00007__1.vcl",
+    "source": "vmod/tests/directors_c00007.vtc"
+  },
+  {
+    "name": "vmod__tests__directors__c00008__1.vcl",
+    "source": "vmod/tests/directors_c00008.vtc"
+  },
+  {
+    "name": "vmod__tests__directors__c00009__1.vcl",
+    "source": "vmod/tests/directors_c00009.vtc"
+  },
+  {
+    "name": "vmod__tests__directors__c00010__1.vcl",
+    "source": "vmod/tests/directors_c00010.vtc"
+  },
+  {
+    "name": "vmod__tests__directors__c00011__1.vcl",
+    "source": "vmod/tests/directors_c00011.vtc"
+  },
+  {
+    "name": "vmod__tests__directors__c00012__1.vcl",
+    "source": "vmod/tests/directors_c00012.vtc"
+  },
+  {
+    "name": "vmod__tests__directors__c00013__1.vcl",
+    "source": "vmod/tests/directors_c00013.vtc"
+  },
+  {
+    "name": "vmod__tests__directors__c00014__1.vcl",
+    "source": "vmod/tests/directors_c00014.vtc"
+  },
+  {
+    "name": "vmod__tests__directors__c00015__1.vcl",
+    "source": "vmod/tests/directors_c00015.vtc"
+  },
+  {
+    "name": "vmod__tests__directors__s00000__1.vcl",
+    "source": "vmod/tests/directors_s00000.vtc"
+  },
+  {
+    "name": "vmod__tests__directors__v00000__1.vcl",
+    "source": "vmod/tests/directors_v00000.vtc"
+  },
+  {
+    "name": "vmod__tests__h2__b00000__1.vcl",
+    "source": "vmod/tests/h2_b00000.vtc"
+  },
+  {
+    "name": "vmod__tests__h2__b00000__2.vcl",
+    "source": "vmod/tests/h2_b00000.vtc"
+  },
+  {
+    "name": "vmod__tests__math__b00000__1.vcl",
+    "source": "vmod/tests/math_b00000.vtc"
+  },
+  {
+    "name": "vmod__tests__proxy__b00000__1.vcl",
+    "source": "vmod/tests/proxy_b00000.vtc"
+  },
+  {
+    "name": "vmod__tests__purge__c00000__1.vcl",
+    "source": "vmod/tests/purge_c00000.vtc"
+  },
+  {
+    "name": "vmod__tests__std__b00000__1.vcl",
+    "source": "vmod/tests/std_b00000.vtc"
+  },
+  {
+    "name": "vmod__tests__std__b00000__2.vcl",
+    "source": "vmod/tests/std_b00000.vtc"
+  },
+  {
+    "name": "vmod__tests__std__b00001__1.vcl",
+    "source": "vmod/tests/std_b00001.vtc"
+  },
+  {
+    "name": "vmod__tests__std__b00002__1.vcl",
+    "source": "vmod/tests/std_b00002.vtc"
+  },
+  {
+    "name": "vmod__tests__std__b00003__1.vcl",
+    "source": "vmod/tests/std_b00003.vtc"
+  },
+  {
+    "name": "vmod__tests__std__b00004__1.vcl",
+    "source": "vmod/tests/std_b00004.vtc"
+  },
+  {
+    "name": "vmod__tests__std__b00005__1.vcl",
+    "source": "vmod/tests/std_b00005.vtc"
+  },
+  {
+    "name": "vmod__tests__std__b00006__1.vcl",
+    "source": "vmod/tests/std_b00006.vtc"
+  },
+  {
+    "name": "vmod__tests__std__b00007__1.vcl",
+    "source": "vmod/tests/std_b00007.vtc"
+  },
+  {
+    "name": "vmod__tests__std__b00008__1.vcl",
+    "source": "vmod/tests/std_b00008.vtc"
+  },
+  {
+    "name": "vmod__tests__std__b00008__2.vcl",
+    "source": "vmod/tests/std_b00008.vtc"
+  },
+  {
+    "name": "vmod__tests__std__b00009__1.vcl",
+    "source": "vmod/tests/std_b00009.vtc"
+  },
+  {
+    "name": "vmod__tests__std__b00010__1.vcl",
+    "source": "vmod/tests/std_b00010.vtc"
+  },
+  {
+    "name": "vmod__tests__std__b00011__1.vcl",
+    "source": "vmod/tests/std_b00011.vtc"
+  },
+  {
+    "name": "vmod__tests__std__b00012__1.vcl",
+    "source": "vmod/tests/std_b00012.vtc"
+  },
+  {
+    "name": "vmod__tests__std__b00013__1.vcl",
+    "source": "vmod/tests/std_b00013.vtc"
+  },
+  {
+    "name": "vmod__tests__std__b00014__1.vcl",
+    "source": "vmod/tests/std_b00014.vtc"
+  },
+  {
+    "name": "vmod__tests__std__b00014__2.vcl",
+    "source": "vmod/tests/std_b00014.vtc"
+  },
+  {
+    "name": "vmod__tests__std__b00015__1.vcl",
+    "source": "vmod/tests/std_b00015.vtc"
+  },
+  {
+    "name": "vmod__tests__std__b00016__1.vcl",
+    "source": "vmod/tests/std_b00016.vtc"
+  },
+  {
+    "name": "vmod__tests__std__c00000__1.vcl",
+    "source": "vmod/tests/std_c00000.vtc"
+  },
+  {
+    "name": "vmod__tests__std__c00000__2.vcl",
+    "source": "vmod/tests/std_c00000.vtc"
+  },
+  {
+    "name": "vmod__tests__std__c00000__3.vcl",
+    "source": "vmod/tests/std_c00000.vtc"
+  },
+  {
+    "name": "vmod__tests__std__c00001__1.vcl",
+    "source": "vmod/tests/std_c00001.vtc"
+  },
+  {
+    "name": "vmod__tests__std__c00001__2.vcl",
+    "source": "vmod/tests/std_c00001.vtc"
+  },
+  {
+    "name": "vmod__tests__std__c00001__3.vcl",
+    "source": "vmod/tests/std_c00001.vtc"
+  },
+  {
+    "name": "vmod__tests__std__c00001__4.vcl",
+    "source": "vmod/tests/std_c00001.vtc"
+  },
+  {
+    "name": "vmod__tests__std__c00001__5.vcl",
+    "source": "vmod/tests/std_c00001.vtc"
+  },
+  {
+    "name": "vmod__tests__std__c00001__6.vcl",
+    "source": "vmod/tests/std_c00001.vtc"
+  },
+  {
+    "name": "vmod__tests__std__c00001__7.vcl",
+    "source": "vmod/tests/std_c00001.vtc"
+  },
+  {
+    "name": "vmod__tests__std__c00001__8.vcl",
+    "source": "vmod/tests/std_c00001.vtc"
+  },
+  {
+    "name": "vmod__tests__std__c00002__1.vcl",
+    "source": "vmod/tests/std_c00002.vtc"
+  },
+  {
+    "name": "vmod__tests__unix__c00000__1.vcl",
+    "source": "vmod/tests/unix_c00000.vtc"
+  }
+]
