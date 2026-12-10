@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0 — 2026-12-10
+
+- Add the Vinyl Cache 9.1 target (`vcl.target: vinyl-9.1`).
+- Generate the VMOD catalog from the official `.vcc` files of Varnish Cache 7.7.3 and Vinyl Cache 9.0.2/9.1.0, with a weekly drift check.
+- Recognize every `std` function, including `cache_req_body()`, `getenv()`, `syslog()`, `bytes()`, `fnmatch()`, `strftime()` and `ban()`, and stop accepting `itoa()`, `set_ip()`, `strlen()` and `suffix()`, which do not exist.
+- Add `directors.fallback()`, `directors.shard_param()` and the `blob`, `cookie`, `h2`, `math`, `proxy`, `purge` and `unix` VMODs to completion, hover and validation, with signatures and object methods.
+- Count backends added to a director with `.add_backend()`, selected with `bereq.backend`, or declared first as used.
+- Report `std.collect_all()` and `vmod_math` on targets older than Vinyl Cache 9.1, and `std.real2integer()`, `std.real2time()`, `std.time2integer()` and `std.time2real()` on Vinyl Cache targets.
+- Validate 135 more upstream programs that use bundled VMODs with zero diagnostics.
+
 ## 0.1.5 — 2026-12-09
 
 - Link directly to the public VCL Config listing on JetBrains Marketplace.

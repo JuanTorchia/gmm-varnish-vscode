@@ -17,16 +17,17 @@ Varnish and Vinyl Cache language intelligence for VS Code: catch invalid VCL, na
 - [GMM Hub product page](https://gmmhub.net/products/vcl-config-vscode?utm_source=github&utm_medium=readme&utm_campaign=varnish-vscode).
 - Prefer IntelliJ IDEA, WebStorm or another JetBrains IDE? Install [VCL Config from JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37188-vcl-config) or see its [source](https://github.com/JuanTorchia/gmm-varnish-jetbrains).
 
-Requires VS Code **1.110.0 or newer**. The language server supports VCL 4.0/4.1, Varnish Cache 7.7 and Vinyl Cache 9.0 targets.
+Requires VS Code **1.110.0 or newer**. The language server supports VCL 4.0/4.1, Varnish Cache 7.7, Vinyl Cache 9.0 and Vinyl Cache 9.1 targets.
 
 ## Features and examples
 
 | Workflow | Try it | What it demonstrates |
 | --- | --- | --- |
 | Validation, completion, hover, symbols and formatting | [`examples/reverse-proxy/default.vcl`](examples/reverse-proxy/default.vcl) | A production-shaped origin, cache bypasses and response TTL policy. |
+| Bundled VMOD catalog | [`examples/directors/default.vcl`](examples/directors/default.vcl) | A fallback director with `std.cache_req_body()`, `std.getenv()`, `std.syslog()` and `std.bytes()`, and no false positives. |
 | Go to Definition for backends, ACLs, subroutines and includes | [`examples/includes/default.vcl`](examples/includes/default.vcl) | Split VCL with an included backend definition. |
 | Common-mistake lint | [`examples/diagnostics/broken.vcl`](examples/diagnostics/broken.vcl) | Invalid returns, missing VMOD imports and variable-context errors. |
-| Varnish → Vinyl Cache 9.0 checks | [`examples/migration/vinyl-9.vcl`](examples/migration/vinyl-9.vcl) | Removed and deprecated variables with actionable diagnostics. |
+| Varnish → Vinyl Cache 9.x checks | [`examples/migration/vinyl-9.vcl`](examples/migration/vinyl-9.vcl) | Removed and deprecated variables and removed `std` functions with actionable diagnostics. |
 | Snippets and context-aware completion | [`examples/completion/starter.vcl`](examples/completion/starter.vcl) | Built-in subroutines, variables, actions and VMOD functions. |
 
 Every example is commented for people and opened by the real extension host in CI. Expected diagnostics are asserted from `# EXPECT:` annotations; see the [examples guide](examples/README.md).
@@ -35,14 +36,14 @@ Every example is commented for people and opened by the real extension host in C
 
 - TextMate syntax highlighting and snippets for `.vcl` files.
 - Parse diagnostics for unbalanced blocks and missing VCL version declarations.
-- Context-aware completion for built-in subroutines, return actions, VCL variables, and the `std` and `directors` VMODs.
+- Context-aware completion and hover with signatures for built-in subroutines, return actions, VCL variables, and the VMODs bundled with Vinyl Cache: `std`, `directors`, `blob`, `cookie`, `h2`, `math`, `proxy`, `purge` and `unix`, including methods of director and blob objects.
 - Return-action validation per built-in subroutine and read/write validation for request, backend and response variables.
 - Hover documentation, document symbols and Go to Definition for backends, ACLs, subroutines and included files.
-- Lint for deprecated syntax, missing VMOD imports, unknown functions and unused backends.
-- Varnish-to-Vinyl 9 checks, including removed `beresp.storage_hint` and deprecated `req.ttl`.
+- Lint for deprecated syntax, missing VMOD imports, unknown functions, functions newer than the selected target, and unused backends (backends added to a director with `.add_backend()` count as used).
+- Varnish-to-Vinyl 9 checks, including removed `beresp.storage_hint`, deprecated `req.ttl`, and `std.real2integer()`, `std.real2time()`, `std.time2integer()` and `std.time2real()`, which Varnish Cache 8.0 removed.
 - Document formatting and a **VCL: Restart Language Server** recovery command.
 
-The upstream-derived robustness corpus covers 100 licensed programs from the Varnish Cache test suite. It is separate from the concise, user-facing examples above.
+The VMOD catalog is generated from the official `vmod_*.vcc` interface files of Varnish Cache 7.7.3, Vinyl Cache 9.0.2 and Vinyl Cache 9.1.0, and a weekly job reports upstream drift. The upstream-derived robustness corpus covers 100 licensed programs from the Varnish Cache test suite plus 135 Vinyl Cache 9.1 programs that call bundled VMODs. It is separate from the concise, user-facing examples above.
 
 ## Quick start
 
@@ -70,11 +71,11 @@ sub vcl_recv {
 | `vcl.target` | `"vinyl-9.0"` | Runtime used for validation and upgrade checks. |
 | `vcl.validate.enable` | `true` | Enable live VCL diagnostics. |
 | `vcl.completion.enable` | `true` | Enable context-aware VCL completion. |
-| `vcl.upgradeChecks` | `true` | Check VCL for Varnish to Vinyl Cache 9.0 breaking changes and deprecations. |
+| `vcl.upgradeChecks` | `true` | Check VCL for Varnish to Vinyl Cache 9.x breaking changes and deprecations, including `std` functions removed in Varnish Cache 8.0. |
 | `vcl.trace.server` | `"off"` | Language server trace level. |
 <!-- settings:end -->
 
-The Vinyl Cache 9.0 checks follow the [official migration notes](https://vinyl-cache.org/docs/trunk/whats-new/changes-9.0.html).
+The Vinyl Cache checks follow the official [9.0](https://vinyl-cache.org/docs/trunk/whats-new/changes-9.0.html) and [9.1](https://vinyl-cache.org/docs/9.1/whats-new/changes-9.1.html) release notes and the [Varnish Cache 8.0 changes](https://www.varnish.org/docs/whats-new/changes-8.0/).
 
 ## FAQ and troubleshooting
 

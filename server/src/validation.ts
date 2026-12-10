@@ -1,6 +1,13 @@
 import { Diagnostic, DiagnosticSeverity, Range } from 'vscode-languageserver/node';
 import { TextDocument } from 'vscode-languageserver-textdocument';
-import { defaults, returnActions, Settings, variableInfo, vmods } from './model';
+import { defaults, returnActions, Settings, targetAtLeast, targetNames, Target, variableInfo, vmodCatalog, vmodSymbol } from './model';
+
+const removedFunctionReplacements: Record<string, string> = {
+  'std.real2integer': 'std.integer(real=...)',
+  'std.real2time': 'std.time(real=...)',
+  'std.time2integer': 'std.integer(time=...)',
+  'std.time2real': 'std.real(time=...)',
+};
 
 export function validateVclDocument(document: TextDocument, settings: Settings = defaults): Diagnostic[] {
   if (!settings.validate) return [];
@@ -11,17 +18,23 @@ export function validateVclDocument(document: TextDocument, settings: Settings =
   let currentSub: string | undefined;
   const imports = new Set<string>();
   const declaredBackends = new Set<string>();
-  const usedBackends = new Set<string>();
+  const referencedNames = new Set<string>();
+  const instances = new Set(Array.from(text.matchAll(/\bnew\s+([A-Za-z_]\w*)\s*=/g), (match) => match[1]));
+  const vinyl = targetAtLeast(settings.target, 'vinyl-9.0');
 
   lines.forEach((line, lineNumber) => {
     const code = line.replace(/#.*$/, '');
     const sub = /^\s*sub\s+([A-Za-z_][\w]*)\s*\{/.exec(code);
     if (sub) currentSub = sub[1];
-    const imported = /^\s*import\s+([A-Za-z_][\w]*)\s*;/.exec(code);
-    if (imported) imports.add(imported[1]);
+    const imported = /^\s*import\s+([A-Za-z_][\w]*)\b/.exec(code);
+    if (imported) {
+      imports.add(imported[1]);
+      const since = vmodCatalog[imported[1]]?.since;
+      if (since && !targetAtLeast(settings.target, since)) diagnostics.push(diag(lineNumber, code.indexOf(imported[1]), imported[1].length, `vmod_${imported[1]} requires ${targetNames[since as Target]}.`, 'vcl-version'));
+    }
     const backend = /^\s*backend\s+([A-Za-z_][\w]*)/.exec(code);
     if (backend) declaredBackends.add(backend[1]);
-    for (const match of code.matchAll(/(?:req\.backend_hint\s*=|return\s*\(\s*pass\s*\(\s*)\s*([A-Za-z_][\w]*)/g)) usedBackends.add(match[1]);
+    for (const match of code.replace(/"[^"]*"/g, '""').matchAll(/(?<![\w.])(?<!\bbackend\s+)([A-Za-z_]\w*)/g)) referencedNames.add(match[1]);
 
     for (const match of code.matchAll(/return\s*\(\s*([A-Za-z_][\w]*)/g)) {
       if (currentSub && returnActions[currentSub] && !returnActions[currentSub].includes(match[1])) {
@@ -39,19 +52,27 @@ export function validateVclDocument(document: TextDocument, settings: Settings =
       if (mutation && info && !info.writable) {
         diagnostics.push(diag(lineNumber, match.index!, variable.length, `${variable} is read-only and cannot be ${mutation[1] === 'set' ? 'assigned' : 'unset'}.`, 'vcl-read-only'));
       }
-      if (settings.target === 'vinyl-9.0' && settings.upgradeChecks && variable === 'beresp.storage_hint') {
+      if (vinyl && settings.upgradeChecks && variable === 'beresp.storage_hint') {
         diagnostics.push(diag(lineNumber, match.index!, variable.length, 'beresp.storage_hint was removed in Vinyl Cache 9.0.', 'vinyl-9-removed-variable', DiagnosticSeverity.Error));
       }
-      if (settings.target === 'vinyl-9.0' && settings.upgradeChecks && variable === 'req.ttl') {
+      if (vinyl && settings.upgradeChecks && variable === 'req.ttl') {
         diagnostics.push(diag(lineNumber, match.index!, variable.length, 'req.ttl is deprecated in Vinyl Cache 9.0; use req.max_age.', 'vinyl-9-req-max-age', DiagnosticSeverity.Warning));
       }
     }
 
-    for (const match of code.matchAll(/\b(std|directors)\.([A-Za-z_][\w]*)\s*\(/g)) {
+    for (const match of code.matchAll(/(?<![\w.])([A-Za-z_]\w*)\.([A-Za-z_]\w*)\s*\(/g)) {
       const [, moduleName, functionName] = match;
-      if (!imports.has(moduleName)) diagnostics.push(diag(lineNumber, match.index!, moduleName.length, `Import ${moduleName} before calling ${moduleName}.${functionName}().`, 'vcl-vmod-import'));
-      else if (!vmods[moduleName].includes(functionName)) diagnostics.push(diag(lineNumber, match.index!, match[0].indexOf(functionName) + functionName.length, `Unknown ${moduleName} VMOD function ${functionName}().`, 'vcl-vmod-function'));
-      if (moduleName === 'std' && functionName === 'rfc_ttl' && settings.target !== 'vinyl-9.0') diagnostics.push(diag(lineNumber, match.index!, match[0].length - 1, 'std.rfc_ttl() requires Vinyl Cache 9.0.', 'vcl-version'));
+      if (!vmodCatalog[moduleName] || instances.has(moduleName)) continue;
+      const name = `${moduleName}.${functionName}`;
+      const length = match[0].indexOf(functionName) + functionName.length;
+      const symbol = vmodSymbol(moduleName, functionName);
+      if (!imports.has(moduleName)) diagnostics.push(diag(lineNumber, match.index!, moduleName.length, `Import ${moduleName} before calling ${name}().`, 'vcl-vmod-import'));
+      else if (!symbol) diagnostics.push(diag(lineNumber, match.index!, length, `Unknown ${moduleName} VMOD function ${functionName}().`, 'vcl-vmod-function'));
+      else if (symbol.since && !targetAtLeast(settings.target, symbol.since)) diagnostics.push(diag(lineNumber, match.index!, length, `${name}() requires ${targetNames[symbol.since as Target]}.`, 'vcl-version'));
+      else if (symbol.removedIn && targetAtLeast(settings.target, symbol.removedIn) && settings.upgradeChecks) {
+        const replacement = removedFunctionReplacements[name];
+        diagnostics.push(diag(lineNumber, match.index!, length, `${name}() is not available in ${targetNames[settings.target]}${replacement ? `; use ${replacement}` : ''}.`, 'vcl-removed-function', DiagnosticSeverity.Error));
+      }
     }
 
     if (/\breq\.request\b/.test(code)) diagnostics.push(diag(lineNumber, code.indexOf('req.request'), 'req.request'.length, 'req.request is deprecated; use req.method.', 'vcl-deprecated'));
@@ -67,8 +88,10 @@ export function validateVclDocument(document: TextDocument, settings: Settings =
 
   if (depth > 0) diagnostics.push(diag(Math.max(0, lines.length - 1), 0, 1, `${depth} closing brace${depth === 1 ? '' : 's'} missing.`, 'vcl-parse', DiagnosticSeverity.Error));
   if (!/^\s*vcl\s+4\.[01]\s*;/m.test(text)) diagnostics.push(diag(0, 0, Math.min(lines[0]?.length ?? 1, 20), 'Add a VCL version declaration: vcl 4.1;', 'vcl-version-header'));
+  // Without an explicit selection, requests go to the first declared backend.
+  const [implicitDefault] = declaredBackends;
   for (const backend of declaredBackends) {
-    if (backend !== 'default' && !usedBackends.has(backend)) {
+    if (backend !== implicitDefault && backend !== 'default' && !referencedNames.has(backend)) {
       const match = new RegExp(`\\bbackend\\s+${escapeRegExp(backend)}\\b`).exec(text);
       if (match) { const position = document.positionAt(match.index + match[0].lastIndexOf(backend)); diagnostics.push(diag(position.line, position.character, backend.length, `Backend ${backend} is declared but never selected.`, 'vcl-unused-backend', DiagnosticSeverity.Information)); }
     }

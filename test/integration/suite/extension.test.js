@@ -14,7 +14,7 @@ async function waitFor(probe, done, timeout = 15_000) {
 }
 
 const examplesRoot = path.resolve(__dirname, '../../../examples');
-const files = ['reverse-proxy/default.vcl', 'includes/default.vcl', 'includes/backends.vcl', 'diagnostics/broken.vcl', 'migration/vinyl-9.vcl', 'completion/starter.vcl'];
+const files = ['reverse-proxy/default.vcl', 'directors/default.vcl', 'includes/default.vcl', 'includes/backends.vcl', 'diagnostics/broken.vcl', 'migration/vinyl-9.vcl', 'completion/starter.vcl'];
 function expectedCodes(text) {
   const match = text.match(/^# EXPECT:\s*(.+)$/m);
   return match ? match[1].trim().split(/\s+/).sort() : [];
