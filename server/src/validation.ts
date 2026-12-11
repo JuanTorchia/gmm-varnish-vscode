@@ -1,6 +1,6 @@
 import { Diagnostic, DiagnosticSeverity, Range } from 'vscode-languageserver/node';
 import { TextDocument } from 'vscode-languageserver-textdocument';
-import { defaults, returnActions, Settings, targetAtLeast, targetNames, Target, variableInfo, vmodCatalog, vmodSymbol } from './model';
+import { banVariables, defaults, returnActions, Settings, stateOf, targetAtLeast, targetNames, Target, variableInfo, vmodCatalog, vmodSymbol } from './model';
 
 const removedFunctionReplacements: Record<string, string> = {
   'std.real2integer': 'std.integer(real=...)',
@@ -42,10 +42,14 @@ export function validateVclDocument(document: TextDocument, settings: Settings =
       }
     }
 
-    for (const match of code.matchAll(/\b(?:req|bereq|beresp|resp|obj|client|server)\.[A-Za-z_][\w.-]*/g)) {
+    const codeOutsideStrings = code.replace(/"[^"]*"/g, (literal) => `"${' '.repeat(literal.length - 2)}"`);
+    for (const match of codeOutsideStrings.matchAll(/\b(?:req0?|bereq|beresp|resp|obj|client|server)\.[A-Za-z_][\w.-]*/g)) {
       const variable = match[0];
       const info = variableInfo(variable);
-      if (info && currentSub && returnActions[currentSub] && info.subs !== '*' && !info.subs.includes(currentSub)) {
+      if (info?.since && !targetAtLeast(settings.target, info.since)) {
+        diagnostics.push(diag(lineNumber, match.index!, variable.length, `${variable} requires ${targetNames[info.since as Target]}.`, 'vcl-version'));
+      }
+      if (info && currentSub && returnActions[currentSub] && info.subs !== '*' && !info.subs.includes(stateOf(currentSub))) {
         diagnostics.push(diag(lineNumber, match.index!, variable.length, `${variable} is not available in ${currentSub}.`, 'vcl-variable-context'));
       }
       const mutation = code.slice(0, match.index).match(/\b(set|unset)\s*$/);
@@ -72,6 +76,13 @@ export function validateVclDocument(document: TextDocument, settings: Settings =
       else if (symbol.removedIn && targetAtLeast(settings.target, symbol.removedIn) && settings.upgradeChecks) {
         const replacement = removedFunctionReplacements[name];
         diagnostics.push(diag(lineNumber, match.index!, length, `${name}() is not available in ${targetNames[settings.target]}${replacement ? `; use ${replacement}` : ''}.`, 'vcl-removed-function', DiagnosticSeverity.Error));
+      }
+    }
+
+    for (const ban of code.matchAll(/\bban\s*\(\s*"([^"]*)"/g)) {
+      for (const match of ban[1].matchAll(/\bobj\.\w+/g)) {
+        const since = banVariables[match[0]]?.since;
+        if (since && !targetAtLeast(settings.target, since)) diagnostics.push(diag(lineNumber, ban.index! + ban[0].length - ban[1].length + match.index!, match[0].length, `Banning on ${match[0]} requires ${targetNames[since as Target]}.`, 'vcl-version'));
       }
     }
 

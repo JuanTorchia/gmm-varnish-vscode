@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0 — 2026-12-11
+
+- Fix the formatter adding a line break at the end of the file on every run: formatting is now idempotent and ends with exactly one line break.
+- Keep the contents of long strings (`{"..."}`, `"""..."""`), inline C and block comments byte for byte when formatting, so a `probe` `.request` is no longer re-indented or collapsed.
+- Ignore braces inside strings and comments when indenting.
+- Highlight `req0.*` and add the Vinyl Cache 9.1 variables `req0.method`, `req0.url`, `req0.proto`, `req0.http.*`, `beresp.esi_disable_xml_check`, `beresp.esi_ignore_https`, `beresp.esi_ignore_other_elements`, `beresp.esi_remove_bom`, `resp.esi_include_onerror` and `resp.storage` (in `vcl_synth`) to completion, hover and validation, and report them on older targets.
+- Complete and document the `obj.hfm`, `obj.hfp` and `obj.uncacheable` ban variables inside `ban("...")`, and report them on targets older than Vinyl Cache 9.1.
+- Validate return actions and variables in the built-in `vcl_beresp_http10` subroutine like in `vcl_backend_response`.
+- Complete HTTP methods in `req.method` comparisons, including `QUERY` on Vinyl Cache 9.1.
+- Accept `return (error)` in `vcl_backend_fetch` and `return (pass)` / `return (error)` in `vcl_backend_response`, and fix where `req.backend_hint`, `req.max_age`, `req.hash_*`, `bereq.method`, `bereq.retry_connect` and `beresp.uncacheable` are available, following the Vinyl Cache 9.1 reference.
+- Validate 14 more upstream Vinyl Cache 9.1 programs with zero diagnostics, and format every corpus program idempotently.
+
 ## 0.2.0 — 2026-12-10
 
 - Add the Vinyl Cache 9.1 target (`vcl.target: vinyl-9.1`).

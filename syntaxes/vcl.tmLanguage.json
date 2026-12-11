@@ -10,7 +10,7 @@
     { "name": "keyword.control.vcl", "match": "\\b(?:if|else|elseif|elsif|return|set|unset|call|synthetic|ban|hash_data)\\b" },
     { "name": "constant.language.vcl", "match": "\\b(?:true|false|now|local|remote|none)\\b" },
     { "name": "support.type.vcl", "match": "\\b(?:BACKEND|BOOL|BYTES|DURATION|ENUM|HEADER|HTTP|INT|IP|REAL|STRING|TIME)\\b" },
-    { "name": "variable.language.vcl", "match": "\\b(?:req|bereq|beresp|resp|obj|client|server|local)\\.[A-Za-z_][A-Za-z0-9_.-]*" },
+    { "name": "variable.language.vcl", "match": "\\b(?:req0?|bereq|beresp|resp|obj|client|server|local)\\.[A-Za-z_][A-Za-z0-9_.-]*" },
     { "name": "constant.numeric.vcl", "match": "\\b\\d+(?:\\.\\d+)?(?:ms|s|m|h|d|B|KB|MB|GB)?\\b" },
     { "name": "string.quoted.double.vcl", "begin": "\"", "end": "\"", "patterns": [{ "name": "constant.character.escape.vcl", "match": "\\\\." }] }
   ],

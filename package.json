@@ -2,48 +2,140 @@
   "name": "gmm-varnish-vscode",
   "displayName": "VCL Config",
   "description": "Varnish VCL 4.0/4.1 and Vinyl Cache 9.0/9.1 language support with diagnostics, completion, hover, navigation, migration checks, snippets, and formatting.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "gmm",
-  "author": { "name": "Juan Torchia" },
+  "author": {
+    "name": "Juan Torchia"
+  },
   "license": "MIT",
-  "repository": { "type": "git", "url": "https://github.com/JuanTorchia/gmm-varnish-vscode" },
-  "bugs": { "url": "https://github.com/JuanTorchia/gmm-varnish-vscode/issues" },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JuanTorchia/gmm-varnish-vscode"
+  },
+  "bugs": {
+    "url": "https://github.com/JuanTorchia/gmm-varnish-vscode/issues"
+  },
   "homepage": "https://gmmhub.net/products/vcl-config-vscode?utm_source=marketplace&utm_medium=extension&utm_campaign=varnish-vscode",
   "qna": "https://github.com/JuanTorchia/gmm-varnish-vscode/discussions",
-  "sponsor": { "url": "https://github.com/sponsors/JuanTorchia" },
-  "engines": { "vscode": "^1.110.0", "node": ">=22.0.0" },
-  "categories": ["Programming Languages", "Linters", "Formatters", "Snippets"],
-  "keywords": ["varnish", "varnish-cache", "vcl", "vinyl-cache", "vinyl", "cache", "reverse-proxy", "cdn", "edge", "lsp", "lint", "devops"],
+  "sponsor": {
+    "url": "https://github.com/sponsors/JuanTorchia"
+  },
+  "engines": {
+    "vscode": "^1.110.0",
+    "node": ">=22.0.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters",
+    "Formatters",
+    "Snippets"
+  ],
+  "keywords": [
+    "varnish",
+    "varnish-cache",
+    "vcl",
+    "vinyl-cache",
+    "vinyl",
+    "cache",
+    "reverse-proxy",
+    "cdn",
+    "edge",
+    "lsp",
+    "lint",
+    "devops"
+  ],
   "icon": "images/icon.png",
-  "galleryBanner": { "color": "#1a1a2e", "theme": "dark" },
+  "galleryBanner": {
+    "color": "#1a1a2e",
+    "theme": "dark"
+  },
   "main": "./client/out/extension.js",
-  "activationEvents": ["onLanguage:vcl"],
+  "activationEvents": [
+    "onLanguage:vcl"
+  ],
   "contributes": {
-    "languages": [{
-      "id": "vcl",
-      "aliases": ["VCL", "Varnish Configuration Language", "Vinyl Configuration Language"],
-      "extensions": [".vcl"],
-      "configuration": "./language-configuration.json"
-    }],
-    "grammars": [{ "language": "vcl", "scopeName": "source.vcl", "path": "./syntaxes/vcl.tmLanguage.json" }],
-    "snippets": [{ "language": "vcl", "path": "./snippets/vcl.json" }],
+    "languages": [
+      {
+        "id": "vcl",
+        "aliases": [
+          "VCL",
+          "Varnish Configuration Language",
+          "Vinyl Configuration Language"
+        ],
+        "extensions": [
+          ".vcl"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "vcl",
+        "scopeName": "source.vcl",
+        "path": "./syntaxes/vcl.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "vcl",
+        "path": "./snippets/vcl.json"
+      }
+    ],
     "configuration": {
       "title": "VCL Config",
       "properties": {
         "vcl.target": {
           "type": "string",
           "default": "vinyl-9.0",
-          "enum": ["varnish-4.0", "varnish-4.1", "varnish-7.7", "vinyl-9.0", "vinyl-9.1"],
-          "enumDescriptions": ["VCL 4.0", "VCL 4.1", "Varnish Cache 7.7", "Vinyl Cache 9.0", "Vinyl Cache 9.1"],
+          "enum": [
+            "varnish-4.0",
+            "varnish-4.1",
+            "varnish-7.7",
+            "vinyl-9.0",
+            "vinyl-9.1"
+          ],
+          "enumDescriptions": [
+            "VCL 4.0",
+            "VCL 4.1",
+            "Varnish Cache 7.7",
+            "Vinyl Cache 9.0",
+            "Vinyl Cache 9.1"
+          ],
           "markdownDescription": "Runtime used for validation and upgrade checks."
         },
-        "vcl.validate.enable": { "type": "boolean", "default": true, "description": "Enable live VCL diagnostics." },
-        "vcl.completion.enable": { "type": "boolean", "default": true, "description": "Enable context-aware VCL completion." },
-        "vcl.upgradeChecks": { "type": "boolean", "default": true, "markdownDescription": "Check VCL for Varnish to Vinyl Cache 9.x breaking changes and deprecations, including `std` functions removed in Varnish Cache 8.0." },
-        "vcl.trace.server": { "type": "string", "default": "off", "enum": ["off", "messages", "verbose"], "description": "Language server trace level." }
+        "vcl.validate.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable live VCL diagnostics."
+        },
+        "vcl.completion.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable context-aware VCL completion."
+        },
+        "vcl.upgradeChecks": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Check VCL for Varnish to Vinyl Cache 9.x breaking changes and deprecations, including `std` functions removed in Varnish Cache 8.0."
+        },
+        "vcl.trace.server": {
+          "type": "string",
+          "default": "off",
+          "enum": [
+            "off",
+            "messages",
+            "verbose"
+          ],
+          "description": "Language server trace level."
+        }
       }
     },
-    "commands": [{ "command": "vcl.restartServer", "title": "VCL: Restart Language Server" }]
+    "commands": [
+      {
+        "command": "vcl.restartServer",
+        "title": "VCL: Restart Language Server"
+      }
+    ]
   },
   "scripts": {
     "vscode:prepublish": "npm run build",
