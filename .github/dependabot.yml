@@ -1,18 +1,56 @@
 version: 2
 updates:
+  # One entry for the three manifests so a group can span them: the LSP
+  # packages must move together across root, client and server, and the
+  # typescript-eslint parser and plugin must share a version or npm ci fails
+  # with ERESOLVE (#27).
   - package-ecosystem: npm
-    directory: /
-    schedule: { interval: weekly }
+    directories:
+      - /
+      - /client
+      - /server
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: America/Argentina/Buenos_Aires
+    open-pull-requests-limit: 5
+    versioning-strategy: increase
+    labels:
+      - dependencies
+    commit-message:
+      prefix: chore(deps)
+    groups:
+      vscode-lsp:
+        patterns:
+          - "vscode-languageclient"
+          - "vscode-languageserver*"
+          - "vscode-jsonrpc"
+      npm-development-dependencies:
+        dependency-type: development
+        patterns:
+          - "*"
+      npm-production-dependencies:
+        dependency-type: production
+        patterns:
+          - "*"
     ignore:
       # @types/vscode must not exceed engines.vscode; bump both together by hand.
       - dependency-name: "@types/vscode"
         update-types: ["version-update:semver-minor", "version-update:semver-major"]
-  - package-ecosystem: npm
-    directory: /client
-    schedule: { interval: weekly }
-  - package-ecosystem: npm
-    directory: /server
-    schedule: { interval: weekly }
+      # typescript-eslint 8.x supports TypeScript <6.1 only (#16); revisit when it supports 7.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+
   - package-ecosystem: github-actions
     directory: /
-    schedule: { interval: weekly }
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:45"
+      timezone: America/Argentina/Buenos_Aires
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+    commit-message:
+      prefix: chore(actions)

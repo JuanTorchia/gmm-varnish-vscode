@@ -30,7 +30,14 @@ jobs:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           allow-no-subscriptions: true
-      - run: npx @vscode/vsce publish --azure-credential --no-dependencies --packagePath extension.vsix
+      - run: npx @vscode/vsce publish --azure-credential --no-dependencies --packagePath extension.vsix --skip-duplicate
       - env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release create "$GITHUB_REF_NAME" extension.vsix --verify-tag --title "VCL Config ${GITHUB_REF_NAME}" --notes-file CHANGELOG.md
+        run: |
+          # Idempotent: a re-run, or a release created by hand, updates it instead of failing with 422.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --title "VCL Config ${GITHUB_REF_NAME}" --notes-file CHANGELOG.md
+            gh release upload "$GITHUB_REF_NAME" extension.vsix --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" extension.vsix --verify-tag --title "VCL Config ${GITHUB_REF_NAME}" --notes-file CHANGELOG.md
+          fi
