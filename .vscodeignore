@@ -16,6 +16,8 @@ client/package*.json
 server/package*.json
 server/out/model.*
 server/out/validation.*
+server/out/formatter.*
+server/out/tokenizer.*
 docs/images/*.svg
 images/*.svg
 server/out/vmods.generated.*

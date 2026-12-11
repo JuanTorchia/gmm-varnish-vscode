@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const vscode = require('vscode');
 
@@ -37,5 +38,19 @@ suite('VCL Config extension', () => {
     const document = await vscode.workspace.openTextDocument(path.join(examplesRoot, 'reverse-proxy/default.vcl'));
     const symbols = await waitFor(() => vscode.commands.executeCommand('vscode.executeDocumentSymbolProvider', document.uri), (items) => Array.isArray(items) && items.some((item) => item.name === 'vcl_recv'));
     assert.ok(symbols.some((item) => item.name === 'origin'));
+  });
+
+  test('formats idempotently without touching long strings', async () => {
+    const request = '{"GET /health HTTP/1.1"\n    "Host: example.com"\n\n\n"}';
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'vcl-format-')), 'probe.vcl');
+    fs.writeFileSync(file, `vcl 4.1;\nprobe health {\n.request = ${request};\n}\n\n`);
+    const document = await vscode.workspace.openTextDocument(file);
+    const formatEdits = () => vscode.commands.executeCommand('vscode.executeFormatDocumentProvider', document.uri, { tabSize: 4, insertSpaces: true });
+    const edits = await waitFor(formatEdits, (items) => Array.isArray(items) && items.length > 0);
+    const edit = new vscode.WorkspaceEdit();
+    edit.set(document.uri, edits);
+    await vscode.workspace.applyEdit(edit);
+    assert.equal(document.getText(), `vcl 4.1;\nprobe health {\n    .request = ${request};\n}\n`);
+    assert.equal((await formatEdits() ?? []).length, 0);
   });
 });

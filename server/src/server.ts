@@ -27,6 +27,7 @@ import { TextDocument } from 'vscode-languageserver-textdocument';
 import { TextDocuments } from 'vscode-languageserver/node';
 import { URI } from 'vscode-uri';
 import { defaults, returnActions, Target, targetAtLeast, targetNames, variableInfo, variables, vmodCatalog, VmodObject, VmodSymbol, vmodSymbol } from './model';
+import { formatVcl } from './formatter';
 import { validateVclDocument } from './validation';
 
 const connection = createConnection(ProposedFeatures.all);
@@ -131,18 +132,7 @@ connection.onDocumentSymbol((params: DocumentSymbolParams): DocumentSymbol[] => 
 
 connection.onDocumentFormatting((params: DocumentFormattingParams): TextEdit[] => {
   const document = documents.get(params.textDocument.uri); if (!document) return [];
-  let depth = 0;
-  const indent = ' '.repeat(params.options.tabSize || 4);
-  const formatted = document.getText().split(/\r?\n/).map(raw => {
-    const trimmed = raw.trim();
-    if (!trimmed) return '';
-    if (trimmed.startsWith('}')) depth = Math.max(0, depth - 1);
-    const result = indent.repeat(depth) + trimmed.replace(/\s+$/g, '');
-    const opens = (trimmed.match(/\{/g) ?? []).length;
-    const closes = (trimmed.match(/\}/g) ?? []).length - (trimmed.startsWith('}') ? 1 : 0);
-    depth = Math.max(0, depth + opens - closes);
-    return result;
-  }).join('\n').replace(/\n{3,}/g, '\n\n') + '\n';
+  const formatted = formatVcl(document.getText(), params.options.tabSize || 4);
   return formatted === document.getText() ? [] : [TextEdit.replace(fullRange(document), formatted)];
 });
 
