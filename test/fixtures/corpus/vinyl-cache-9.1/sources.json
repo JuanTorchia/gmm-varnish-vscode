@@ -1,0 +1,58 @@
+[
+  {
+    "name": "bin__vinyltest__tests__b00000__1.vcl",
+    "source": "bin/vinyltest/tests/b00000.vtc"
+  },
+  {
+    "name": "bin__vinyltest__tests__b00002__1.vcl",
+    "source": "bin/vinyltest/tests/b00002.vtc"
+  },
+  {
+    "name": "bin__vinyltest__tests__b00017__1.vcl",
+    "source": "bin/vinyltest/tests/b00017.vtc"
+  },
+  {
+    "name": "bin__vinyltest__tests__c00011__1.vcl",
+    "source": "bin/vinyltest/tests/c00011.vtc"
+  },
+  {
+    "name": "bin__vinyltest__tests__c00012__1.vcl",
+    "source": "bin/vinyltest/tests/c00012.vtc"
+  },
+  {
+    "name": "bin__vinyltest__tests__e00003__1.vcl",
+    "source": "bin/vinyltest/tests/e00003.vtc"
+  },
+  {
+    "name": "bin__vinyltest__tests__e00006__1.vcl",
+    "source": "bin/vinyltest/tests/e00006.vtc"
+  },
+  {
+    "name": "bin__vinyltest__tests__e00035__1.vcl",
+    "source": "bin/vinyltest/tests/e00035.vtc"
+  },
+  {
+    "name": "bin__vinyltest__tests__r01175__1.vcl",
+    "source": "bin/vinyltest/tests/r01175.vtc"
+  },
+  {
+    "name": "bin__vinyltest__tests__r04499__1.vcl",
+    "source": "bin/vinyltest/tests/r04499.vtc"
+  },
+  {
+    "name": "bin__vinyltest__tests__t02022__1.vcl",
+    "source": "bin/vinyltest/tests/t02022.vtc"
+  },
+  {
+    "name": "bin__vinyltest__tests__v00025__1.vcl",
+    "source": "bin/vinyltest/tests/v00025.vtc"
+  },
+  {
+    "name": "bin__vinyltest__tests__v00033__1.vcl",
+    "source": "bin/vinyltest/tests/v00033.vtc"
+  },
+  {
+    "name": "bin__vinyltest__tests__v00052__1.vcl",
+    "source": "bin/vinyltest/tests/v00052.vtc"
+  }
+]

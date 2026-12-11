@@ -26,7 +26,7 @@ import {
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import { TextDocuments } from 'vscode-languageserver/node';
 import { URI } from 'vscode-uri';
-import { defaults, returnActions, Target, targetAtLeast, targetNames, variableInfo, variables, vmodCatalog, VmodObject, VmodSymbol, vmodSymbol } from './model';
+import { builtinHelpers, defaults, hoverMarkdown, returnActions, stateOf, stringCompletions, Target, targetAtLeast, targetNames, variables, vmodCatalog, VmodObject, VmodSymbol, vmodSymbol } from './model';
 import { formatVcl } from './formatter';
 import { validateVclDocument } from './validation';
 
@@ -76,6 +76,8 @@ connection.onCompletion((params: TextDocumentPositionParams): CompletionItem[] =
   const document = documents.get(params.textDocument.uri); if (!document) return [];
   const line = document.getText(Range.create(Position.create(params.position.line, 0), params.position));
   const sub = subAt(document, params.position.line);
+  const inString = stringCompletions(line, settings.target);
+  if (inString) return inString.map(({ label, detail }) => item(label, CompletionItemKind.Value, detail));
   if (/return\s*\(\s*[\w]*$/.test(line) && sub && returnActions[sub]) return returnActions[sub].map(label => item(label, CompletionItemKind.EnumMember, `Valid return action in ${sub}`));
   const member = /(?<![\w.])([A-Za-z_]\w*)\.[\w]*$/.exec(line);
   const module = member && vmodCatalog[member[1]];
@@ -88,16 +90,20 @@ connection.onCompletion((params: TextDocumentPositionParams): CompletionItem[] =
   }
   const object = member && instanceObject(document, member[1]);
   if (object) return Object.entries(object.methods).map(([label, symbol]) => vmodItem(label, CompletionItemKind.Method, symbol));
-  const availableVariables = Object.entries(variables).filter(([, info]) => !sub || info.subs === '*' || info.subs.includes(sub)).map(([label, info]) => item(label.replace('.*', ''), CompletionItemKind.Variable, info.doc));
-  return [...availableVariables, ...Object.keys(returnActions).map(label => item(label, CompletionItemKind.Method, 'Built-in VCL subroutine')), ...['backend', 'acl', 'sub', 'include', 'import', 'set', 'unset', 'return'].map(label => item(label, CompletionItemKind.Keyword, 'VCL keyword'))];
+  const state = sub && stateOf(sub);
+  const availableVariables = Object.entries(variables)
+    .filter(([, info]) => (!info.since || targetAtLeast(settings.target, info.since)) && (!state || info.subs === '*' || info.subs.includes(state)))
+    .map(([label, info]) => item(label.replace('.*', ''), CompletionItemKind.Variable, info.doc));
+  const subroutines = Object.keys(returnActions).filter((name) => !builtinHelpers[name] || targetAtLeast(settings.target, builtinHelpers[name].since));
+  return [...availableVariables, ...subroutines.map(label => item(label, CompletionItemKind.Method, 'Built-in VCL subroutine')), ...['backend', 'acl', 'sub', 'include', 'import', 'set', 'unset', 'return'].map(label => item(label, CompletionItemKind.Keyword, 'VCL keyword'))];
 });
 
 connection.onHover((params: HoverParams): Hover | null => {
   const document = documents.get(params.textDocument.uri); if (!document) return null;
   const word = wordAt(document, params.position);
-  const info = variableInfo(word);
-  if (info) return { contents: { kind: MarkupKind.Markdown, value: `**${word}**  \n${info.doc}\n\n${info.writable ? 'Read/write' : 'Read-only'}${info.subs === '*' ? ' in all subroutines.' : ` in: ${info.subs.join(', ')}.`}` } };
-  if (returnActions[word]) return { contents: { kind: MarkupKind.Markdown, value: `**${word}** — built-in VCL subroutine.\n\nAllowed returns: ${returnActions[word].map(v => `\`${v}\``).join(', ')}.` } };
+  const line = document.getText(Range.create(Position.create(params.position.line, 0), Position.create(params.position.line + 1, 0)));
+  const markdown = hoverMarkdown(word, line);
+  if (markdown) return { contents: { kind: MarkupKind.Markdown, value: markdown } };
   const fn = /^([A-Za-z_]\w*)\.(\w+)$/.exec(word);
   const symbol = fn && (vmodSymbol(fn[1], fn[2]) ?? instanceObject(document, fn[1])?.methods[fn[2]]);
   if (symbol) return { contents: { kind: MarkupKind.Markdown, value: vmodMarkdown(symbol) } };

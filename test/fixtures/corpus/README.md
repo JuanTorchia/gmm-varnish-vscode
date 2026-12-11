@@ -20,3 +20,10 @@ that import a bundled VMOD (`std`, `directors`, `blob`, `cookie`, `h2`, `math`,
 ```sh
 node scripts/import-varnish-corpus.cjs /path/to/vinyl-cache test/fixtures/corpus/vinyl-cache-vmods all std,directors,blob,cookie,h2,math,proxy,purge,unix
 ```
+
+`vinyl-cache-9.1/` contains the 14 VCL programs from Vinyl Cache `vinyl-cache-9.1.0` that use
+the variables, subroutines or methods added in 9.1 (or `resp.storage` / `obj.uncacheable`).
+
+```sh
+node scripts/import-varnish-corpus.cjs /path/to/vinyl-cache test/fixtures/corpus/vinyl-cache-9.1 all - req0.,beresp.esi_,resp.esi_include_onerror,obj.hfm,obj.hfp,obj.uncacheable,resp.storage,vcl_beresp_http10,QUERY
+```

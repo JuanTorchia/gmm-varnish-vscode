@@ -41,9 +41,10 @@ Every example is commented for people and opened by the real extension host in C
 - Hover documentation, document symbols and Go to Definition for backends, ACLs, subroutines and included files.
 - Lint for deprecated syntax, missing VMOD imports, unknown functions, functions newer than the selected target, and unused backends (backends added to a director with `.add_backend()` count as used).
 - Varnish-to-Vinyl 9 checks, including removed `beresp.storage_hint`, deprecated `req.ttl`, and `std.real2integer()`, `std.real2time()`, `std.time2integer()` and `std.time2real()`, which Varnish Cache 8.0 removed.
-- Document formatting and a **VCL: Restart Language Server** recovery command.
+- Vinyl Cache 9.1 additions: `req0.*`, `beresp.esi_*`, `resp.esi_include_onerror`, `resp.storage` in `vcl_synth`, the `obj.hfm`, `obj.hfp` and `obj.uncacheable` ban variables, the built-in `vcl_beresp_http10` subroutine and the `QUERY` method, reported on older targets.
+- Idempotent document formatting that keeps strings, long strings, inline C and comments byte for byte, and a **VCL: Restart Language Server** recovery command.
 
-The VMOD catalog is generated from the official `vmod_*.vcc` interface files of Varnish Cache 7.7.3, Vinyl Cache 9.0.2 and Vinyl Cache 9.1.0, and a weekly job reports upstream drift. The upstream-derived robustness corpus covers 100 licensed programs from the Varnish Cache test suite plus 135 Vinyl Cache 9.1 programs that call bundled VMODs. It is separate from the concise, user-facing examples above.
+The VMOD catalog is generated from the official `vmod_*.vcc` interface files of Varnish Cache 7.7.3, Vinyl Cache 9.0.2 and Vinyl Cache 9.1.0, and a weekly job reports upstream drift. The upstream-derived robustness corpus covers 100 licensed programs from the Varnish Cache test suite plus 135 Vinyl Cache 9.1 programs that call bundled VMODs and 14 that use the variables new in 9.1; every program must also format idempotently. It is separate from the concise, user-facing examples above.
 
 ## Quick start
 

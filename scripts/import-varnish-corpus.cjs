@@ -3,13 +3,15 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const [sourceRoot, targetRoot, requestedLimit = '100', requiredImports] = process.argv.slice(2);
+const [sourceRoot, targetRoot, requestedLimit = '100', requiredImports, requiredTerms] = process.argv.slice(2);
 if (!sourceRoot || !targetRoot) {
-  throw new Error('Usage: node scripts/import-varnish-corpus.cjs <varnish-cache or vinyl-cache checkout> <target> [limit|all] [vmod,vmod,...]');
+  throw new Error('Usage: node scripts/import-varnish-corpus.cjs <varnish-cache or vinyl-cache checkout> <target> [limit|all] [vmod,vmod,...|-] [term,term,...]');
 }
 const limit = requestedLimit === 'all' ? Infinity : Number(requestedLimit);
 // Optionally keep only programs that import at least one of these VMODs.
-const importFilter = requiredImports && new Set(requiredImports.split(','));
+const importFilter = requiredImports && requiredImports !== '-' && new Set(requiredImports.split(','));
+// Optionally keep only programs that contain at least one of these terms.
+const terms = requiredTerms ? requiredTerms.split(',') : [];
 const importsWanted = (vcl) => Array.from(vcl.matchAll(/^\s*import\s+(\w+)/gm), (match) => match[1]).some((name) => importFilter.has(name));
 
 function filesBelow(directory) {
@@ -67,6 +69,7 @@ for (const file of filesBelow(sourceRoot).sort()) {
     let vcl = source.slice(opening + 1, closing).trim();
     command.lastIndex = closing + 1;
     if (importFilter && !importsWanted(vcl)) continue;
+    if (terms.length > 0 && !terms.some((term) => vcl.includes(term))) continue;
     if (!/^\s*vcl\s+4\.[01]\s*;/m.test(vcl)) vcl = `vcl 4.1;\n\n${vcl}`;
     const relative = path.relative(sourceRoot, file).split(path.sep).join('/');
     const name = `${relative.replace(/[^A-Za-z0-9.-]+/g, '__').replace(/\.vtc$/, '')}__${++sequence}.vcl`;
