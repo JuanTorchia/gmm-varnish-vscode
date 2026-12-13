@@ -22,9 +22,9 @@ export const defaults: Settings = { target: 'vinyl-9.0', validate: true, complet
 
 export const returnActions: Record<string, readonly string[]> = {
   vcl_init: ['ok', 'fail'], vcl_fini: ['ok'],
-  vcl_recv: ['hash', 'pass', 'pipe', 'purge', 'synth', 'restart', 'fail'],
+  vcl_recv: ['hash', 'pass', 'pipe', 'purge', 'synth', 'restart', 'fail', 'vcl'],
   vcl_pipe: ['pipe', 'synth', 'fail'], vcl_pass: ['fetch', 'restart', 'synth', 'fail'],
-  vcl_hash: ['lookup'], vcl_purge: ['restart', 'synth'],
+  vcl_hash: ['lookup', 'fail'], vcl_purge: ['restart', 'synth', 'fail'],
   vcl_hit: ['deliver', 'pass', 'restart', 'synth', 'fail'],
   vcl_miss: ['fetch', 'pass', 'restart', 'synth', 'fail'],
   vcl_backend_fetch: ['fetch', 'abandon', 'error', 'fail'],

@@ -106,3 +106,12 @@ test('describes the Vinyl Cache 9.1 additions on hover', () => {
   expect(hoverMarkdown('QUERY', 'set req.http.x = "QUERY";')).toBeUndefined();
   expect(hoverMarkdown('resp.storage', '')).toContain('Read/write in: vcl_synth.');
 });
+
+test('accepts return (vcl(label)) in vcl_recv and return (fail) in vcl_hash and vcl_purge, as the vcl-step reference lists', () => {
+  expect(validate('sub vcl_recv {\n  if (req.http.host == "a.example") { return (vcl(label_a)); }\n}')).toEqual([]);
+  expect(validate('sub vcl_hash {\n  if (!req.http.host) { return (fail("no host")); }\n  return (lookup);\n}')).toEqual([]);
+  expect(validate('sub vcl_purge {\n  return (fail);\n}')).toEqual([]);
+  expect(validate('sub vcl_deliver {\n  return (vcl(label_a));\n}')).toEqual([
+    'vcl-return-action: return(vcl) is not valid in vcl_deliver. Valid actions: deliver, restart, synth, fail.',
+  ]);
+});
