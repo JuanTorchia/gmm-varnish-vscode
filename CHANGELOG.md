@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 — 2026-12-13
+
+- Add **VCL Config: Star on GitHub / Report an Issue** to the Command Palette, which opens the repository, a new issue or Discussions.
+- After at least five days with a VCL file validated without errors over two weeks, occasionally ask for a rating or a GitHub star: never in the first session, at most twice, with **Later** and **Don't ask again**. **Rate** opens the VS Code Marketplace in VS Code and Open VSX in other editors. Turn it off with `vcl.ratingPrompt.enabled`. No telemetry.
+- Link the GitHub repository and a stars badge at the top of the README.
+
 ## 0.4.0 — 2026-12-13
 
 - Validate files split with `include` as one program: an index of the workspace's `.vcl` files (up to 1 MiB each) knows which main file includes each fragment.
