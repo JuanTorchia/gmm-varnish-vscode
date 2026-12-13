@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 — 2026-12-13
+
+- Validate files split with `include` as one program: an index of the workspace's `.vcl` files (up to 1 MiB each) knows which main file includes each fragment.
+- Stop asking included files for a `vcl 4.1;` declaration, which the Vinyl Cache 9.1 reference says they do not need.
+- Accept VMOD calls in included files when the main file or another file of the program imports the VMOD.
+- Count a backend as selected when any file of the program selects it, and treat the first backend of the whole program as the implicit default.
+- Do not report missing imports or unused backends in a fragment whose main file is not in the workspace.
+
 ## 0.3.0 — 2026-12-11
 
 - Fix the formatter adding a line break at the end of the file on every run: formatting is now idempotent and ends with exactly one line break.

@@ -1,6 +1,7 @@
 import { Diagnostic, DiagnosticSeverity, Range } from 'vscode-languageserver/node';
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import { banVariables, defaults, returnActions, Settings, stateOf, targetAtLeast, targetNames, Target, variableInfo, vmodCatalog, vmodSymbol } from './model';
+import { hasVersionHeader, ProgramContext, referencedNames } from './workspace';
 
 const removedFunctionReplacements: Record<string, string> = {
   'std.real2integer': 'std.integer(real=...)',
@@ -9,7 +10,8 @@ const removedFunctionReplacements: Record<string, string> = {
   'std.time2real': 'std.real(time=...)',
 };
 
-export function validateVclDocument(document: TextDocument, settings: Settings = defaults): Diagnostic[] {
+/** Without `program`, the document is validated as a complete VCL program on its own. */
+export function validateVclDocument(document: TextDocument, settings: Settings = defaults, program?: ProgramContext): Diagnostic[] {
   if (!settings.validate) return [];
   const text = document.getText();
   const diagnostics: Diagnostic[] = [];
@@ -18,9 +20,9 @@ export function validateVclDocument(document: TextDocument, settings: Settings =
   let currentSub: string | undefined;
   const imports = new Set<string>();
   const declaredBackends = new Set<string>();
-  const referencedNames = new Set<string>();
   const instances = new Set(Array.from(text.matchAll(/\bnew\s+([A-Za-z_]\w*)\s*=/g), (match) => match[1]));
   const vinyl = targetAtLeast(settings.target, 'vinyl-9.0');
+  const reportUnresolved = !program || program.resolved;
 
   lines.forEach((line, lineNumber) => {
     const code = line.replace(/#.*$/, '');
@@ -34,7 +36,6 @@ export function validateVclDocument(document: TextDocument, settings: Settings =
     }
     const backend = /^\s*backend\s+([A-Za-z_][\w]*)/.exec(code);
     if (backend) declaredBackends.add(backend[1]);
-    for (const match of code.replace(/"[^"]*"/g, '""').matchAll(/(?<![\w.])(?<!\bbackend\s+)([A-Za-z_]\w*)/g)) referencedNames.add(match[1]);
 
     for (const match of code.matchAll(/return\s*\(\s*([A-Za-z_][\w]*)/g)) {
       if (currentSub && returnActions[currentSub] && !returnActions[currentSub].includes(match[1])) {
@@ -70,7 +71,7 @@ export function validateVclDocument(document: TextDocument, settings: Settings =
       const name = `${moduleName}.${functionName}`;
       const length = match[0].indexOf(functionName) + functionName.length;
       const symbol = vmodSymbol(moduleName, functionName);
-      if (!imports.has(moduleName)) diagnostics.push(diag(lineNumber, match.index!, moduleName.length, `Import ${moduleName} before calling ${name}().`, 'vcl-vmod-import'));
+      if (!imports.has(moduleName) && !program?.imports.has(moduleName)) { if (reportUnresolved) diagnostics.push(diag(lineNumber, match.index!, moduleName.length, `Import ${moduleName} before calling ${name}().`, 'vcl-vmod-import')); }
       else if (!symbol) diagnostics.push(diag(lineNumber, match.index!, length, `Unknown ${moduleName} VMOD function ${functionName}().`, 'vcl-vmod-function'));
       else if (symbol.since && !targetAtLeast(settings.target, symbol.since)) diagnostics.push(diag(lineNumber, match.index!, length, `${name}() requires ${targetNames[symbol.since as Target]}.`, 'vcl-version'));
       else if (symbol.removedIn && targetAtLeast(settings.target, symbol.removedIn) && settings.upgradeChecks) {
@@ -98,11 +99,13 @@ export function validateVclDocument(document: TextDocument, settings: Settings =
   });
 
   if (depth > 0) diagnostics.push(diag(Math.max(0, lines.length - 1), 0, 1, `${depth} closing brace${depth === 1 ? '' : 's'} missing.`, 'vcl-parse', DiagnosticSeverity.Error));
-  if (!/^\s*vcl\s+4\.[01]\s*;/m.test(text)) diagnostics.push(diag(0, 0, Math.min(lines[0]?.length ?? 1, 20), 'Add a VCL version declaration: vcl 4.1;', 'vcl-version-header'));
+  if (!program?.included && !hasVersionHeader(text)) diagnostics.push(diag(0, 0, Math.min(lines[0]?.length ?? 1, 20), 'Add a VCL version declaration: vcl 4.1;', 'vcl-version-header'));
   // Without an explicit selection, requests go to the first declared backend.
-  const [implicitDefault] = declaredBackends;
+  if (!reportUnresolved) return diagnostics;
+  const implicitDefaults = program?.implicitDefaults ?? new Set(Array.from(declaredBackends).slice(0, 1));
+  const references = referencedNames(text);
   for (const backend of declaredBackends) {
-    if (backend !== implicitDefault && backend !== 'default' && !referencedNames.has(backend)) {
+    if (!implicitDefaults.has(backend) && backend !== 'default' && !references.has(backend) && !program?.references.has(backend)) {
       const match = new RegExp(`\\bbackend\\s+${escapeRegExp(backend)}\\b`).exec(text);
       if (match) { const position = document.positionAt(match.index + match[0].lastIndexOf(backend)); diagnostics.push(diag(position.line, position.character, backend.length, `Backend ${backend} is declared but never selected.`, 'vcl-unused-backend', DiagnosticSeverity.Information)); }
     }
