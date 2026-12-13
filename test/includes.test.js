@@ -12,9 +12,10 @@ const codes = (workspace, file, text = workspace.text(file)) =>
   validateVclDocument(TextDocument.create(URI.file(file).toString(), 'vcl', 1, text), defaults, workspace.contextFor(file))
     .map((diagnostic) => `${diagnostic.code}: ${diagnostic.message}`);
 
+const ws = (name) => path.resolve('/ws', name);
 const inMemory = (files) => {
   const workspace = new VclWorkspace();
-  for (const [name, text] of Object.entries(files)) workspace.set(path.join('/ws', name), text);
+  for (const [name, text] of Object.entries(files)) workspace.set(ws(name), text);
   return workspace;
 };
 
@@ -31,7 +32,7 @@ test('included files still report VMODs that no file of the program imports', ()
     'default.vcl': 'vcl 4.1;\ninclude "lib.vcl";\n',
     'lib.vcl': 'sub normalize { set req.url = std.tolower(req.url); }\n',
   });
-  expect(codes(workspace, '/ws/lib.vcl')).toEqual(['vcl-vmod-import: Import std before calling std.tolower().']);
+  expect(codes(workspace, ws('lib.vcl'))).toEqual(['vcl-vmod-import: Import std before calling std.tolower().']);
 });
 
 test('backends declared in an included file are checked against the whole program', () => {
@@ -39,8 +40,8 @@ test('backends declared in an included file are checked against the whole progra
     'default.vcl': 'vcl 4.1;\ninclude "backends.vcl";\nsub vcl_recv { set req.backend_hint = api; }\n',
     'backends.vcl': 'backend origin { .host = "a"; }\nbackend api { .host = "b"; }\nbackend legacy { .host = "c"; }\n',
   });
-  expect(codes(workspace, '/ws/backends.vcl')).toEqual(['vcl-unused-backend: Backend legacy is declared but never selected.']);
-  expect(codes(workspace, '/ws/default.vcl')).toEqual([]);
+  expect(codes(workspace, ws('backends.vcl'))).toEqual(['vcl-unused-backend: Backend legacy is declared but never selected.']);
+  expect(codes(workspace, ws('default.vcl'))).toEqual([]);
 });
 
 test('the first backend of the program is the implicit default even when the main file declares more after the include', () => {
@@ -48,21 +49,21 @@ test('the first backend of the program is the implicit default even when the mai
     'default.vcl': 'vcl 4.1;\ninclude "backends.vcl";\nbackend spare { .host = "b"; }\n',
     'backends.vcl': 'backend origin { .host = "a"; }\n',
   });
-  expect(codes(workspace, '/ws/backends.vcl')).toEqual([]);
-  expect(codes(workspace, '/ws/default.vcl')).toEqual(['vcl-unused-backend: Backend spare is declared but never selected.']);
+  expect(codes(workspace, ws('backends.vcl'))).toEqual([]);
+  expect(codes(workspace, ws('default.vcl'))).toEqual(['vcl-unused-backend: Backend spare is declared but never selected.']);
 });
 
 test('a fragment whose main file is not in the workspace does not report unresolved references', () => {
   const workspace = inMemory({
     'lib.vcl': 'backend origin { .host = "a"; }\nbackend api { .host = "b"; }\nsub normalize { set req.url = std.tolower(req.url); }\n',
   });
-  expect(codes(workspace, '/ws/lib.vcl')).toEqual(['vcl-version-header: Add a VCL version declaration: vcl 4.1;']);
+  expect(codes(workspace, ws('lib.vcl'))).toEqual(['vcl-version-header: Add a VCL version declaration: vcl 4.1;']);
 });
 
 test('a single-file program keeps every diagnostic', () => {
   const text = 'backend a { .host = "a"; }\nbackend b { .host = "b"; }\nsub vcl_recv { set req.url = std.tolower(req.url); }\n';
   const workspace = inMemory({ 'default.vcl': `vcl 4.1;\n${text}` });
-  expect(codes(workspace, '/ws/default.vcl')).toEqual([
+  expect(codes(workspace, ws('default.vcl'))).toEqual([
     'vcl-vmod-import: Import std before calling std.tolower().',
     'vcl-unused-backend: Backend b is declared but never selected.',
   ]);
@@ -76,6 +77,6 @@ test('include paths resolve relative to the including file and skip files over t
     'main/sub/a.vcl': 'include "b.vcl";\n',
     'main/sub/b.vcl': 'sub b {}\n',
   });
-  expect(workspace.contextFor('/ws/main/sub/b.vcl').included).toBe(true);
+  expect(workspace.contextFor(ws('main/sub/b.vcl')).included).toBe(true);
   expect(findVclFiles([fixture], 10)).toEqual([]);
 });
