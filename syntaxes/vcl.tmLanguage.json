@@ -5,14 +5,38 @@
   "fileTypes": ["vcl"],
   "patterns": [
     { "include": "#comments" },
+    { "include": "#inline-c" },
+    { "include": "#strings" },
     { "name": "meta.preprocessor.vcl", "match": "^\\s*vcl\\s+\\d+\\.\\d+\\s*;" },
     { "name": "keyword.declaration.vcl", "match": "\\b(?:sub|backend|probe|acl|import|include|new|unused)\\b" },
     { "name": "keyword.control.vcl", "match": "\\b(?:if|else|elseif|elsif|return|set|unset|call|synthetic|ban|hash_data)\\b" },
     { "name": "constant.language.vcl", "match": "\\b(?:true|false|now|local|remote|none)\\b" },
     { "name": "support.type.vcl", "match": "\\b(?:BACKEND|BOOL|BYTES|DURATION|ENUM|HEADER|HTTP|INT|IP|REAL|STRING|TIME)\\b" },
     { "name": "variable.language.vcl", "match": "\\b(?:req0?|bereq|beresp|resp|obj|client|server|local)\\.[A-Za-z_][A-Za-z0-9_.-]*" },
-    { "name": "constant.numeric.vcl", "match": "\\b\\d+(?:\\.\\d+)?(?:ms|s|m|h|d|B|KB|MB|GB)?\\b" },
-    { "name": "string.quoted.double.vcl", "begin": "\"", "end": "\"", "patterns": [{ "name": "constant.character.escape.vcl", "match": "\\\\." }] }
+    { "name": "constant.numeric.vcl", "match": "\\b\\d+(?:\\.\\d+)?(?:ms|s|m|h|d|w|y|B|KB|MB|GB|TB)?\\b" }
   ],
-  "repository": { "comments": { "patterns": [{ "name": "comment.line.number-sign.vcl", "match": "#.*$" }, { "name": "comment.block.vcl", "begin": "/\\*", "end": "\\*/" }] } }
+  "repository": {
+    "comments": {
+      "patterns": [
+        { "name": "comment.line.number-sign.vcl", "match": "#.*$" },
+        { "name": "comment.line.double-slash.vcl", "match": "//.*$" },
+        { "name": "comment.block.vcl", "begin": "/\\*", "end": "\\*/" }
+      ]
+    },
+    "inline-c": {
+      "name": "meta.embedded.block.c",
+      "contentName": "source.c",
+      "begin": "C\\{",
+      "end": "\\}C",
+      "beginCaptures": { "0": { "name": "punctuation.section.embedded.begin.vcl" } },
+      "endCaptures": { "0": { "name": "punctuation.section.embedded.end.vcl" } }
+    },
+    "strings": {
+      "patterns": [
+        { "name": "string.quoted.triple.vcl", "begin": "\"\"\"", "end": "\"\"\"" },
+        { "name": "string.quoted.other.long.vcl", "begin": "\\{\"", "end": "\"\\}" },
+        { "name": "string.quoted.double.vcl", "begin": "\"", "end": "\"|$" }
+      ]
+    }
+  }
 }

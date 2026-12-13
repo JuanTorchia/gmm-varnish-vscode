@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.1 — 2026-12-13
+
+- Accept `return (vcl(label))` in `vcl_recv` and `return (fail)` in `vcl_hash` and `vcl_purge`, as the Vinyl Cache 9.1 `vcl-step` reference lists, instead of warning about them.
+- Highlight `//` comments: a quote inside one no longer turns the rest of the file into a string.
+- Highlight long strings `{"..."}` and `"""..."""` across lines, end plain strings at the end of their line, and stop treating backslashes as escapes, which VCL does not have.
+- Highlight inline C `C{ ... }C` blocks as embedded C.
+- Highlight durations in weeks (`w`) and years (`y`) and sizes in terabytes (`TB`).
 ## 0.5.0 — 2026-12-13
 
 - Add **VCL Config: Star on GitHub / Report an Issue** to the Command Palette, which opens the repository, a new issue or Discussions.
