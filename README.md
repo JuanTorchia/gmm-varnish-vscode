@@ -5,12 +5,15 @@ Varnish and Vinyl Cache language intelligence for VS Code: catch invalid VCL, na
 [![Version](https://img.shields.io/visual-studio-marketplace/v/gmm.gmm-varnish-vscode?logo=visualstudiocode)](https://marketplace.visualstudio.com/items?itemName=gmm.gmm-varnish-vscode)
 [![Installs](https://img.shields.io/visual-studio-marketplace/i/gmm.gmm-varnish-vscode)](https://marketplace.visualstudio.com/items?itemName=gmm.gmm-varnish-vscode)
 [![Open VSX Downloads](https://img.shields.io/open-vsx/dt/gmm/gmm-varnish-vscode)](https://open-vsx.org/extension/gmm/gmm-varnish-vscode)
+[![Star on GitHub](https://img.shields.io/github/stars/JuanTorchia/gmm-varnish-vscode?style=social&label=Star%20on%20GitHub)](https://github.com/JuanTorchia/gmm-varnish-vscode)
 [![CI](https://github.com/JuanTorchia/gmm-varnish-vscode/actions/workflows/ci.yml/badge.svg)](https://github.com/JuanTorchia/gmm-varnish-vscode/actions/workflows/ci.yml)
 [![License](https://img.shields.io/github/license/JuanTorchia/gmm-varnish-vscode)](LICENSE)
 
 ![VCL diagnostics in VS Code](docs/images/diagnostics.png)
 
 ## Install
+
+Open source on [GitHub](https://github.com/JuanTorchia/gmm-varnish-vscode). If it helps you, a [star](https://github.com/JuanTorchia/gmm-varnish-vscode) helps others find it.
 
 - [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=gmm.gmm-varnish-vscode) — select **Install** or search for **VCL Config**.
 - [Open VSX Registry](https://open-vsx.org/extension/gmm/gmm-varnish-vscode) — for VSCodium, Cursor, Windsurf, Gitpod and Eclipse Theia.
@@ -75,6 +78,7 @@ sub vcl_recv {
 | `vcl.completion.enable` | `true` | Enable context-aware VCL completion. |
 | `vcl.upgradeChecks` | `true` | Check VCL for Varnish to Vinyl Cache 9.x breaking changes and deprecations, including `std` functions removed in Varnish Cache 8.0. |
 | `vcl.trace.server` | `"off"` | Language server trace level. |
+| `vcl.ratingPrompt.enabled` | `true` | Occasionally ask for a rating or a GitHub star after regular use (at most twice, never in the first session). No telemetry. |
 <!-- settings:end -->
 
 The Vinyl Cache checks follow the official [9.0](https://vinyl-cache.org/docs/trunk/whats-new/changes-9.0.html) and [9.1](https://vinyl-cache.org/docs/9.1/whats-new/changes-9.1.html) release notes and the [Varnish Cache 8.0 changes](https://www.varnish.org/docs/whats-new/changes-8.0/).
@@ -97,8 +101,13 @@ Set `vcl.trace.server` to `messages` or `verbose`, reproduce the problem, and co
 
 No. It collects no telemetry, contacts no configured backend, and analyzes files locally in the bundled language server.
 
+### Why did VCL Config ask me for a rating?
+
+After at least five days with a VCL file validated without errors, spread over two weeks, it may ask once for a rating or a GitHub star, and at most twice ever. It never asks in the first session, and **Don't ask again** or `vcl.ratingPrompt.enabled: false` turns it off. Nothing is sent anywhere unless you choose an action, which opens your browser.
+
 ## Community and security
 
+- Run **VCL Config: Star on GitHub / Report an Issue** from the Command Palette to open the repository, a new issue or Discussions.
 - Ask usage questions in [Discussions](https://github.com/JuanTorchia/gmm-varnish-vscode/discussions).
 - Report reproducible bugs with the [bug form](https://github.com/JuanTorchia/gmm-varnish-vscode/issues/new?template=bug.yml).
 - Read [CONTRIBUTING](CONTRIBUTING.md), [SUPPORT](SUPPORT.md), [SECURITY](SECURITY.md), [CODE_OF_CONDUCT](CODE_OF_CONDUCT.md) and the [changelog](CHANGELOG.md).

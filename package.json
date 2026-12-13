@@ -2,7 +2,7 @@
   "name": "gmm-varnish-vscode",
   "displayName": "VCL Config",
   "description": "Varnish VCL 4.0/4.1 and Vinyl Cache 9.0/9.1 language support with diagnostics, completion, hover, navigation, migration checks, snippets, and formatting.",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "publisher": "gmm",
   "author": {
     "name": "Juan Torchia"
@@ -127,6 +127,11 @@
             "verbose"
           ],
           "description": "Language server trace level."
+        },
+        "vcl.ratingPrompt.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Occasionally ask for a rating or a GitHub star after regular use (at most twice, never in the first session). No telemetry."
         }
       }
     },
@@ -134,6 +139,10 @@
       {
         "command": "vcl.restartServer",
         "title": "VCL: Restart Language Server"
+      },
+      {
+        "command": "vcl.openGitHub",
+        "title": "VCL Config: Star on GitHub / Report an Issue"
       }
     ]
   },

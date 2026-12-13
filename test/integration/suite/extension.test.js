@@ -34,6 +34,10 @@ suite('VCL Config extension', () => {
     });
   }
 
+  test('registers the GitHub links command', async () => {
+    assert.ok((await vscode.commands.getCommands(true)).includes('vcl.openGitHub'));
+  });
+
   test('provides symbols from a documented example', async () => {
     const document = await vscode.workspace.openTextDocument(path.join(examplesRoot, 'reverse-proxy/default.vcl'));
     const symbols = await waitFor(() => vscode.commands.executeCommand('vscode.executeDocumentSymbolProvider', document.uri), (items) => Array.isArray(items) && items.some((item) => item.name === 'vcl_recv'));
