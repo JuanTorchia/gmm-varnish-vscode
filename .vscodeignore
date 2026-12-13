@@ -18,6 +18,7 @@ server/out/model.*
 server/out/validation.*
 server/out/formatter.*
 server/out/tokenizer.*
+server/out/workspace.*
 docs/images/*.svg
 images/*.svg
 server/out/vmods.generated.*

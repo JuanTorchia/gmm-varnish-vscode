@@ -6,6 +6,8 @@ import {
   createConnection,
   DefinitionParams,
   DidChangeConfigurationNotification,
+  DidChangeWatchedFilesNotification,
+  FileChangeType,
   DocumentFormattingParams,
   DocumentSymbol,
   DocumentSymbolParams,
@@ -29,15 +31,22 @@ import { URI } from 'vscode-uri';
 import { builtinHelpers, defaults, hoverMarkdown, returnActions, stateOf, stringCompletions, Target, targetAtLeast, targetNames, variables, vmodCatalog, VmodObject, VmodSymbol, vmodSymbol } from './model';
 import { formatVcl } from './formatter';
 import { validateVclDocument } from './validation';
+import { findVclFiles, maxIndexedFileBytes, VclWorkspace } from './workspace';
 
 const connection = createConnection(ProposedFeatures.all);
 const documents = new TextDocuments<TextDocument>(TextDocument);
 let settings = defaults;
 let canConfigure = false;
+let canWatchFiles = false;
+let workspaceRoots: string[] = [];
+const workspace = new VclWorkspace();
 
 
 connection.onInitialize((params: InitializeParams): InitializeResult => {
   canConfigure = Boolean(params.capabilities.workspace?.configuration);
+  canWatchFiles = Boolean(params.capabilities.workspace?.didChangeWatchedFiles?.dynamicRegistration);
+  const folders = params.workspaceFolders?.map((folder) => folder.uri) ?? (params.rootUri ? [params.rootUri] : []);
+  workspaceRoots = folders.map((uri) => URI.parse(uri)).filter((uri) => uri.scheme === 'file').map((uri) => uri.fsPath);
   return { capabilities: {
     textDocumentSync: TextDocumentSyncKind.Incremental,
     completionProvider: { triggerCharacters: ['.', ' ', '('] },
@@ -48,12 +57,36 @@ connection.onInitialize((params: InitializeParams): InitializeResult => {
 
 connection.onInitialized(() => {
   if (canConfigure) void connection.client.register(DidChangeConfigurationNotification.type, undefined);
-  void refreshSettings();
+  if (canWatchFiles) void connection.client.register(DidChangeWatchedFilesNotification.type, { watchers: [{ globPattern: '**/*.vcl' }] });
+  for (const file of findVclFiles(workspaceRoots)) if (!isOpen(file)) readIntoWorkspace(file);
+  void refreshSettings().then(validateAll);
 });
-connection.onDidChangeConfiguration(() => void refreshSettings().then(() => documents.all().forEach(validate)));
-documents.onDidOpen((event) => validate(event.document));
-documents.onDidChangeContent((event) => validate(event.document));
-documents.onDidClose((event) => void connection.sendDiagnostics({ uri: event.document.uri, diagnostics: [] }));
+connection.onDidChangeConfiguration(() => void refreshSettings().then(validateAll));
+documents.onDidChangeContent((event) => { workspace.set(fsPath(event.document.uri), event.document.getText()); validateAll(); });
+documents.onDidClose((event) => {
+  void connection.sendDiagnostics({ uri: event.document.uri, diagnostics: [] });
+  const file = fsPath(event.document.uri);
+  if (!readIntoWorkspace(file)) workspace.delete(file);
+  validateAll();
+});
+connection.onDidChangeWatchedFiles(({ changes }) => {
+  for (const change of changes) {
+    const file = fsPath(change.uri);
+    if (isOpen(file)) continue;
+    if (change.type === FileChangeType.Deleted || !readIntoWorkspace(file)) workspace.delete(file);
+  }
+  validateAll();
+});
+
+function fsPath(uri: string): string { return URI.parse(uri).fsPath; }
+function isOpen(file: string): boolean { return documents.all().some((document) => fsPath(document.uri) === file); }
+function readIntoWorkspace(file: string): boolean {
+  try {
+    if (fs.statSync(file).size > maxIndexedFileBytes) return false;
+    workspace.set(file, fs.readFileSync(file, 'utf8'));
+    return true;
+  } catch { return false; }
+}
 
 async function refreshSettings(): Promise<void> {
   if (!canConfigure) return;
@@ -66,8 +99,8 @@ async function refreshSettings(): Promise<void> {
   };
 }
 
-function validate(document: TextDocument): void {
-  void connection.sendDiagnostics({ uri: document.uri, diagnostics: validateVclDocument(document, settings) });
+function validateAll(): void {
+  for (const document of documents.all()) void connection.sendDiagnostics({ uri: document.uri, diagnostics: validateVclDocument(document, settings, workspace.contextFor(fsPath(document.uri))) });
 }
 
 
