@@ -1,6 +1,9 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import {
+  CodeAction,
+  CodeActionKind,
+  CodeActionParams,
   CompletionItem,
   CompletionItemKind,
   createConnection,
@@ -30,6 +33,7 @@ import { TextDocuments } from 'vscode-languageserver/node';
 import { URI } from 'vscode-uri';
 import { builtinHelpers, defaults, hoverMarkdown, returnActions, stateOf, stringCompletions, Target, targetAtLeast, targetNames, variables, vmodCatalog, VmodObject, VmodSymbol, vmodSymbol } from './model';
 import { formatVcl } from './formatter';
+import { removedActionFixes } from './removedActions';
 import { validateVclDocument } from './validation';
 import { findVclFiles, maxIndexedFileBytes, VclWorkspace } from './workspace';
 
@@ -52,6 +56,7 @@ connection.onInitialize((params: InitializeParams): InitializeResult => {
     completionProvider: { triggerCharacters: ['.', ' ', '('] },
     hoverProvider: true, definitionProvider: true, documentSymbolProvider: true,
     documentFormattingProvider: true,
+    codeActionProvider: { codeActionKinds: [CodeActionKind.QuickFix] },
   } };
 });
 
@@ -173,6 +178,11 @@ connection.onDocumentFormatting((params: DocumentFormattingParams): TextEdit[] =
   const document = documents.get(params.textDocument.uri); if (!document) return [];
   const formatted = formatVcl(document.getText(), params.options.tabSize || 4);
   return formatted === document.getText() ? [] : [TextEdit.replace(fullRange(document), formatted)];
+});
+
+connection.onCodeAction((params: CodeActionParams): CodeAction[] => {
+  const document = documents.get(params.textDocument.uri);
+  return document ? removedActionFixes(document, params.context.diagnostics) : [];
 });
 
 function subAt(document: TextDocument, line: number): string | undefined {

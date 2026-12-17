@@ -1,6 +1,8 @@
 import { Diagnostic, DiagnosticSeverity, Range } from 'vscode-languageserver/node';
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import { banVariables, defaults, returnActions, Settings, stateOf, targetAtLeast, targetNames, Target, variableInfo, vmodCatalog, vmodSymbol } from './model';
+import { findRemovedActions, maskLiterals, removedActionReplacement, removedActions } from './removedActions';
+import { tokenize } from './tokenizer';
 import { hasVersionHeader, ProgramContext, referencedNames } from './workspace';
 
 const removedFunctionReplacements: Record<string, string> = {
@@ -75,8 +77,7 @@ export function validateVclDocument(document: TextDocument, settings: Settings =
       else if (!symbol) diagnostics.push(diag(lineNumber, match.index!, length, `Unknown ${moduleName} VMOD function ${functionName}().`, 'vcl-vmod-function'));
       else if (symbol.since && !targetAtLeast(settings.target, symbol.since)) diagnostics.push(diag(lineNumber, match.index!, length, `${name}() requires ${targetNames[symbol.since as Target]}.`, 'vcl-version'));
       else if (symbol.removedIn && targetAtLeast(settings.target, symbol.removedIn) && settings.upgradeChecks) {
-        const replacement = removedFunctionReplacements[name];
-        diagnostics.push(diag(lineNumber, match.index!, length, `${name}() is not available in ${targetNames[settings.target]}${replacement ? `; use ${replacement}` : ''}.`, 'vcl-removed-function', DiagnosticSeverity.Error));
+        diagnostics.push(removedFunction(lineNumber, match.index!, length, name, settings.target, removedFunctionReplacements[name]));
       }
     }
 
@@ -98,6 +99,15 @@ export function validateVclDocument(document: TextDocument, settings: Settings =
     if (currentSub && depth === 0) currentSub = undefined;
   });
 
+  if (settings.upgradeChecks && targetAtLeast(settings.target, 'vinyl-9.1')) diagnostics.push(...mappedAclEntries(document));
+  if (settings.upgradeChecks && Object.values(removedActions).some(({ removedIn }) => targetAtLeast(settings.target, removedIn))) {
+    for (const { name, start, sub } of findRemovedActions(text)) {
+      if (!targetAtLeast(settings.target, removedActions[name].removedIn)) continue;
+      const { line, character } = document.positionAt(start);
+      diagnostics.push(removedFunction(line, character, name.length, name, settings.target, removedActionReplacement(sub)));
+    }
+  }
+
   if (depth > 0) diagnostics.push(diag(Math.max(0, lines.length - 1), 0, 1, `${depth} closing brace${depth === 1 ? '' : 's'} missing.`, 'vcl-parse', DiagnosticSeverity.Error));
   if (!program?.included && !hasVersionHeader(text)) diagnostics.push(diag(0, 0, Math.min(lines[0]?.length ?? 1, 20), 'Add a VCL version declaration: vcl 4.1;', 'vcl-version-header'));
   // Without an explicit selection, requests go to the first declared backend.
@@ -111,6 +121,29 @@ export function validateVclDocument(document: TextDocument, settings: Settings =
     }
   }
   return diagnostics;
+}
+
+function removedFunction(line: number, character: number, length: number, name: string, target: Target, replacement?: string): Diagnostic {
+  return diag(line, character, length, `${name}() is not available in ${targetNames[target]}${replacement ? `; use ${replacement}` : ''}.`, 'vcl-removed-function', DiagnosticSeverity.Error);
+}
+
+/** ACL entries `::<IPv4>` and `::ffff:<IPv4>`: Vinyl Cache 9.1 rewrites such client addresses to IPv4 before matching. */
+function mappedAclEntries(document: TextDocument): Diagnostic[] {
+  const text = document.getText();
+  const code = maskLiterals(text);
+  const acls = Array.from(code.matchAll(/\bacl\s+[A-Za-z_][^{};]*\{[^}]*/g), (match) => ({ start: match.index, end: match.index + match[0].length }));
+  if (!acls.length) return [];
+  return tokenize(text).flatMap((token) => {
+    if (token.kind !== 'string' || !acls.some(({ start, end }) => token.start > start && token.end <= end)) return [];
+    const literal = text.slice(token.start, token.end);
+    const address = /^"(::(?:ffff:)?(\d+(?:\.\d+){3}))"$/i.exec(literal);
+    if (!address) return [];
+    const mask = /^\s*\/\s*(\d+)/.exec(code.slice(token.end));
+    const prefix = mask ? Number(mask[1]) - 96 : undefined;
+    const replacement = prefix === undefined ? `"${address[2]}"` : prefix >= 0 ? `"${address[2]}"/${prefix}` : 'an IPv4 entry';
+    const { line, character } = document.positionAt(token.start);
+    return [diag(line, character, literal.length, `"${address[1]}" no longer matches in Vinyl Cache 9.1, which rewrites these addresses to IPv4; use ${replacement}.`, 'vinyl-9-acl-ipv4-mapped')];
+  });
 }
 
 function diag(line: number, character: number, length: number, message: string, code: string, severity: DiagnosticSeverity = DiagnosticSeverity.Warning): Diagnostic {

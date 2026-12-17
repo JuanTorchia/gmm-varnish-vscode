@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.2 — 2026-12-17
+
+- Report the `synthetic()` action, which Vinyl Cache 9.1 removed, as an error on the `vinyl-9.1` target, with a quick fix that replaces it with `set resp.body += "...";` in `vcl_synth` or `set beresp.body += "...";` in `vcl_backend_error`.
+- Warn about ACL entries written as `"::ffff:192.0.2.1"` or `"::192.0.2.1"` on the `vinyl-9.1` target: Vinyl Cache 9.1 rewrites such addresses to IPv4, so these entries no longer match.
+
 ## 0.5.1 — 2026-12-13
 
 - Accept `return (vcl(label))` in `vcl_recv` and `return (fail)` in `vcl_hash` and `vcl_purge`, as the Vinyl Cache 9.1 `vcl-step` reference lists, instead of warning about them.
