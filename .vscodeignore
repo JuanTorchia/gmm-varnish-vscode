@@ -16,6 +16,7 @@ client/package*.json
 server/package*.json
 server/out/model.*
 server/out/validation.*
+server/out/removedActions.*
 server/out/formatter.*
 server/out/tokenizer.*
 server/out/workspace.*
