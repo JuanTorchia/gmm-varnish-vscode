@@ -115,3 +115,74 @@ test('accepts return (vcl(label)) in vcl_recv and return (fail) in vcl_hash and 
     'vcl-return-action: return(vcl) is not valid in vcl_deliver. Valid actions: deliver, restart, synth, fail.',
   ]);
 });
+
+const removedSynthetic = (replacement) => `vcl-removed-function: synthetic() is not available in Vinyl Cache 9.1; use ${replacement}.`;
+const respBody = 'set resp.body += "..."';
+const berespBody = 'set beresp.body += "..."';
+
+test('reports synthetic() as an error on Vinyl Cache 9.1 with the body variable of its subroutine', () => {
+  const program = 'sub vcl_synth {\n  synthetic("hello");\n  return (deliver);\n}\nsub vcl_backend_error {\n  synthetic("hello");\n  return (deliver);\n}';
+  expect(validate(program)).toEqual([removedSynthetic(respBody), removedSynthetic(berespBody)]);
+  expect(validate(program, vinyl90)).toEqual([]);
+  expect(validate(program, { ...vinyl91, upgradeChecks: false })).toEqual([]);
+
+  const document = TextDocument.create('file:///test.vcl', 'vcl', 1, 'vcl 4.1;\nsub vcl_synth {\n  synthetic("hello");\n}\n');
+  expect(validateVclDocument(document, vinyl91)).toMatchObject([
+    { severity: 1, range: { start: { line: 2, character: 2 }, end: { line: 2, character: 11 } } },
+  ]);
+});
+
+test('names both body variables for synthetic() in a custom subroutine', () => {
+  expect(validate('sub error_page {\n  synthetic("hello");\n}')).toEqual([
+    removedSynthetic('set resp.body += "..." in vcl_synth or set beresp.body += "..." in vcl_backend_error'),
+  ]);
+});
+
+test('ignores synthetic() in comments, strings and inline C', () => {
+  expect(validate('# synthetic("a");\n// synthetic("a");\n/* synthetic("a"); */\nC{ synthetic("a"); }C\nsub vcl_synth {\n  set resp.body = {"\nsynthetic("a");\n"};\n}')).toEqual([]);
+});
+
+function fixSynthetic(text) {
+  const { removedActionFixes } = require('../server/out/removedActions.js');
+  const document = TextDocument.create('file:///test.vcl', 'vcl', 1, `vcl 4.1;\n${text}\n`);
+  return removedActionFixes(document, validateVclDocument(document, vinyl91)).map((action) => ({
+    title: action.title,
+    isPreferred: action.isPreferred,
+    text: TextDocument.applyEdits(document, action.edit.changes[document.uri]).slice('vcl 4.1;\n'.length, -1),
+  }));
+}
+
+test.each([
+  ['vcl_synth', 'synthetic("hello");', 'set resp.body += "hello";'],
+  ['vcl_backend_error', 'synthetic( "a" + beresp.status ) ;', 'set beresp.body += "a" + beresp.status ;'],
+  ['vcl_synth', 'synthetic(regsub(req.url, "\\)", ")") + "(");', 'set resp.body += regsub(req.url, "\\)", ")") + "(";'],
+  ['vcl_synth', 'synthetic({"<style>\np { color: red; } # )\n</style>"});', 'set resp.body += {"<style>\np { color: red; } # )\n</style>"};'],
+  ['vcl_synth', 'synthetic(\n    "hello"\n  );', 'set resp.body += "hello";'],
+  ['vcl_synth', 'synthetic("a" # note )\n  );', 'set resp.body += "a" # note )\n  ;'],
+])('replaces synthetic() in %s: %s', (sub, before, after) => {
+  const program = (statement) => `sub ${sub} {\n  ${statement}\n}`;
+  expect(fixSynthetic(program(before))).toEqual([
+    { title: `Replace synthetic() with ${after.slice(0, after.indexOf('+='))}+= "..."`, isPreferred: true, text: program(after) },
+  ]);
+});
+
+test('offers both replacements in a custom subroutine and none where no body can be set', () => {
+  expect(fixSynthetic('sub error_page {\n  synthetic("a");\n}')).toEqual([
+    { title: 'Replace synthetic() with set resp.body += "..."', isPreferred: false, text: 'sub error_page {\n  set resp.body += "a";\n}' },
+    { title: 'Replace synthetic() with set beresp.body += "..."', isPreferred: false, text: 'sub error_page {\n  set beresp.body += "a";\n}' },
+  ]);
+  expect(fixSynthetic('sub vcl_recv {\n  synthetic("a");\n}')).toEqual([]);
+  expect(fixSynthetic('sub vcl_synth {\n  synthetic("a";\n}')).toEqual([]);
+});
+
+test('warns about IPv4 addresses written as IPv6 in ACLs on Vinyl Cache 9.1', () => {
+  const program = 'acl internal {\n  "::ffff:10.0.0.1";\n  ! "::FFFF:10.1.0.0"/112; "::10.0.0.2"; # "::ffff:10.0.0.3"\n  "10.0.0.4"; "::1"; "2001:db8::10.0.0.5";\n}\nsub vcl_recv {\n  set req.http.x = "::ffff:10.0.0.6";\n}';
+  const warning = (entry, replacement) => `vinyl-9-acl-ipv4-mapped: "${entry}" no longer matches in Vinyl Cache 9.1, which rewrites these addresses to IPv4; use ${replacement}.`;
+  expect(validate(program)).toEqual([
+    warning('::ffff:10.0.0.1', '"10.0.0.1"'),
+    warning('::FFFF:10.1.0.0', '"10.1.0.0"/16'),
+    warning('::10.0.0.2', '"10.0.0.2"'),
+  ]);
+  expect(validate(program, vinyl90)).toEqual([]);
+  expect(validate(program, { ...vinyl91, upgradeChecks: false })).toEqual([]);
+});
