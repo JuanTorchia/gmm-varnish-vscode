@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.3 — 2026-12-17
+
+- Rename the Marketplace and Open VSX listing to **VCL Language Support for Varnish and Vinyl Cache** and rewrite its description and keywords so searches for Varnish, VCL and Vinyl Cache find it. Commands and settings keep the **VCL Config** name, and the extension ID `gmm.gmm-varnish-vscode` does not change.
+
 ## 0.5.2 — 2026-12-17
 
 - Report the `synthetic()` action, which Vinyl Cache 9.1 removed, as an error on the `vinyl-9.1` target, with a quick fix that replaces it with `set resp.body += "...";` in `vcl_synth` or `set beresp.body += "...";` in `vcl_backend_error`.
