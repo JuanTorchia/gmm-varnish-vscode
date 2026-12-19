@@ -18,6 +18,7 @@ const OUTPUT = path.resolve(__dirname, '..', 'server', 'src', 'vmods.generated.t
 // release are treated as available on every older target.
 const RELEASES = [
   { target: 'varnish-7.7', tag: 'varnish-7.7.3' },
+  { target: 'varnish-8.0', tag: 'varnish-8.0.2' },
   { target: 'vinyl-9.0', tag: 'vinyl-cache-9.0.2' },
   { target: 'vinyl-9.1', tag: 'vinyl-cache-9.1.0' },
 ];

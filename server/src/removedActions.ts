@@ -1,6 +1,6 @@
 import { CodeAction, CodeActionKind, Diagnostic, Range, TextEdit } from 'vscode-languageserver/node';
 import { TextDocument } from 'vscode-languageserver-textdocument';
-import { returnActions, Target } from './model';
+import { stateOf, Target, targets } from './model';
 import { tokenize } from './tokenizer';
 
 /** Built-in VCL actions that a later release removed. */
@@ -12,13 +12,13 @@ const bodyVariables: Record<string, string> = { vcl_synth: 'resp.body', vcl_back
 
 export interface RemovedActionCall { name: string; start: number; sub?: string; argument?: { start: number; end: number; close: number } }
 
-/** The source with the contents of strings, comments and inline C blanked, at the same offsets. */
+/** The source with the contents of strings, comments and inline C blanked, at the same offsets and line breaks. */
 export function maskLiterals(text: string): string {
   let masked = '';
   let position = 0;
   for (const token of tokenize(text)) {
     if (token.kind === 'open' || token.kind === 'close') continue;
-    masked += text.slice(position, token.start) + ' '.repeat(token.end - token.start);
+    masked += text.slice(position, token.start) + text.slice(token.start, token.end).replace(/[^\r\n]/g, ' ');
     position = token.end;
   }
   return masked + text.slice(position);
@@ -38,7 +38,7 @@ export function findRemovedActions(text: string): RemovedActionCall[] {
 /** The body variables that can replace the call: both in a custom subroutine, which either state may call. */
 export function replacementVariables(sub: string | undefined): string[] {
   if (sub && bodyVariables[sub]) return [bodyVariables[sub]];
-  return sub && returnActions[sub] ? [] : Object.values(bodyVariables);
+  return sub && stateOf(sub, targets[targets.length - 1]) ? [] : Object.values(bodyVariables);
 }
 
 export function removedActionReplacement(sub: string | undefined): string {

@@ -20,7 +20,7 @@ Open source on [GitHub](https://github.com/JuanTorchia/gmm-varnish-vscode). If i
 - [GMM Hub product page](https://gmmhub.net/products/vcl-config-vscode?utm_source=github&utm_medium=readme&utm_campaign=varnish-vscode).
 - Prefer IntelliJ IDEA, WebStorm or another JetBrains IDE? Install [VCL Config from JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37188-vcl-config) or see its [source](https://github.com/JuanTorchia/gmm-varnish-jetbrains).
 
-Requires VS Code **1.110.0 or newer**. The language server supports VCL 4.0/4.1, Varnish Cache 7.7, Vinyl Cache 9.0 and Vinyl Cache 9.1 targets.
+Requires VS Code **1.110.0 or newer**. The language server supports VCL 4.0/4.1, Varnish Cache 7.7, Varnish Cache 8.0, Vinyl Cache 9.0 and Vinyl Cache 9.1 targets.
 
 ## Features and examples
 
@@ -46,6 +46,8 @@ Every example is commented for people and opened by the real extension host in C
 - Lint for deprecated syntax, missing VMOD imports, unknown functions, functions newer than the selected target, and unused backends (backends added to a director with `.add_backend()` count as used).
 - Varnish-to-Vinyl 9 checks, including removed `beresp.storage_hint`, deprecated `req.ttl`, and `std.real2integer()`, `std.real2time()`, `std.time2integer()` and `std.time2real()`, which Varnish Cache 8.0 removed.
 - Vinyl Cache 9.1 upgrade checks: the removed `synthetic()` action, with a quick fix to `resp.body` or `beresp.body`, and IPv4-mapped IPv6 addresses in ACLs, which no longer match.
+- Built-in subroutines and return actions of each target, taken from its `builtin.vcl` and reference: `sub vcl_*` names the target does not define (such as a misspelled `vcl_recive`) are reported, and `return (miss)` in `vcl_hit` is accepted on VCL 4.1 only.
+- Varnish Cache 8.0 additions: `vcl_backend_refresh` with `return (merge)`, `return (obj_stale)` and `return (beresp)`, the read-only `obj_stale.*` variables and `beresp.was_304` there, reported on older targets.
 - Vinyl Cache 9.1 additions: `req0.*`, `beresp.esi_*`, `resp.esi_include_onerror`, `resp.storage` in `vcl_synth`, the `obj.hfm`, `obj.hfp` and `obj.uncacheable` ban variables, the built-in `vcl_beresp_http10` subroutine and the `QUERY` method, reported on older targets.
 - Idempotent document formatting that keeps strings, long strings, inline C and comments byte for byte, and a **VCL: Restart Language Server** recovery command.
 

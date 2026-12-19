@@ -27,3 +27,15 @@ the variables, subroutines or methods added in 9.1 (or `resp.storage` / `obj.unc
 ```sh
 node scripts/import-varnish-corpus.cjs /path/to/vinyl-cache test/fixtures/corpus/vinyl-cache-9.1 all - req0.,beresp.esi_,resp.esi_include_onerror,obj.hfm,obj.hfp,obj.uncacheable,resp.storage,vcl_beresp_http10,QUERY
 ```
+
+`builtin/` contains the `builtin.vcl` of each release that a `vcl.target` follows (`varnish-4.0.5`,
+`varnish-4.1.11`, `varnish-7.7.3`, `varnish-8.0.2`, `vinyl-cache-9.0.2`, `vinyl-cache-9.1.0`), from
+`bin/varnishd/builtin.vcl` or `bin/vinyld/builtin.vcl` of https://code.vinyl-cache.org/vinyl-cache/vinyl-cache.
+`scripts/generate-builtins.cjs` reads the same files. Two-clause BSD license.
+
+`real-world/laradock-default.vcl` is `varnish/default.vcl` of
+[laradock/laradock](https://github.com/laradock/laradock) at commit
+`9a3b8f468d22f0b25d20d9d6df49b3ac774b1685`, under the MIT license
+included as `real-world/LICENSE-laradock`. Other public configurations whose braces used to be miscounted, such as the
+mattiasgeniar `varnish-*-configuration-templates` and the varnish/toolbox Magento 1 VCL, publish no
+license, so `test/robustness.test.js` reproduces them in a few lines instead.

@@ -2,7 +2,7 @@
   "name": "gmm-varnish-vscode",
   "displayName": "VCL Language Support for Varnish and Vinyl Cache",
   "description": "Varnish VCL language support for VS Code with a linter that validates VCL 4.0/4.1 and Vinyl Cache 9, a formatter, autocompletion, hover docs, go to definition and snippets.",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "publisher": "gmm",
   "author": {
     "name": "Juan Torchia"
@@ -105,6 +105,7 @@
             "varnish-4.0",
             "varnish-4.1",
             "varnish-7.7",
+            "varnish-8.0",
             "vinyl-9.0",
             "vinyl-9.1"
           ],
@@ -112,6 +113,7 @@
             "VCL 4.0",
             "VCL 4.1",
             "Varnish Cache 7.7",
+            "Varnish Cache 8.0",
             "Vinyl Cache 9.0",
             "Vinyl Cache 9.1"
           ],
@@ -175,6 +177,8 @@
     "check": "npm run lint && npm run compile && npm test && npm run build && npm run package && npm run package:check && npm run docs:settings:check",
     "vmods:generate": "node scripts/generate-vmods.cjs",
     "vmods:check": "node scripts/generate-vmods.cjs --check",
+    "builtins:generate": "node scripts/generate-builtins.cjs",
+    "builtins:check": "node scripts/generate-builtins.cjs --check",
     "docs:settings": "node scripts/generate-readme-settings.cjs",
     "docs:settings:check": "node scripts/generate-readme-settings.cjs --check",
     "publish": "vsce publish --azure-credential --no-dependencies"

@@ -81,3 +81,9 @@ test('durations in weeks and years and sizes in terabytes are numbers', () => {
   const tokens = tokenize('set beresp.ttl = 1w;\nset beresp.grace = 1y;\nset x = 2TB;');
   expect(['1w', '1y', '2TB'].map((text) => scopeOf(tokens, text))).toEqual(Array(3).fill('constant.numeric.vcl'));
 });
+
+test('highlights the obj_stale variables of vcl_backend_refresh', () => {
+  const tokens = tokenize('if (obj_stale.is_valid && obj_stale.http.ETag) { return (merge); }');
+  expect(scopeOf(tokens, 'obj_stale.is_valid')).toBe('variable.language.vcl');
+  expect(scopeOf(tokens, 'obj_stale.http.ETag')).toBe('variable.language.vcl');
+});

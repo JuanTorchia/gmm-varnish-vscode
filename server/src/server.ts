@@ -31,7 +31,7 @@ import {
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import { TextDocuments } from 'vscode-languageserver/node';
 import { URI } from 'vscode-uri';
-import { builtinHelpers, defaults, hoverMarkdown, returnActions, stateOf, stringCompletions, Target, targetAtLeast, targetNames, variables, vmodCatalog, VmodObject, VmodSymbol, vmodSymbol } from './model';
+import { builtinSubs, defaults, hoverMarkdown, returnActionsOf, stateOf, stringCompletions, Target, targetAtLeast, targetNames, variables, vmodCatalog, VmodObject, VmodSymbol, vmodSymbol } from './model';
 import { formatVcl } from './formatter';
 import { removedActionFixes } from './removedActions';
 import { validateVclDocument } from './validation';
@@ -116,7 +116,8 @@ connection.onCompletion((params: TextDocumentPositionParams): CompletionItem[] =
   const sub = subAt(document, params.position.line);
   const inString = stringCompletions(line, settings.target);
   if (inString) return inString.map(({ label, detail }) => item(label, CompletionItemKind.Value, detail));
-  if (/return\s*\(\s*[\w]*$/.test(line) && sub && returnActions[sub]) return returnActions[sub].map(label => item(label, CompletionItemKind.EnumMember, `Valid return action in ${sub}`));
+  const actions = sub && returnActionsOf(sub, settings.target);
+  if (/return\s*\(\s*[\w]*$/.test(line) && actions) return actions.map(label => item(label, CompletionItemKind.EnumMember, `Valid return action in ${sub}`));
   const member = /(?<![\w.])([A-Za-z_]\w*)\.[\w]*$/.exec(line);
   const module = member && vmodCatalog[member[1]];
   if (module) {
@@ -128,11 +129,11 @@ connection.onCompletion((params: TextDocumentPositionParams): CompletionItem[] =
   }
   const object = member && instanceObject(document, member[1]);
   if (object) return Object.entries(object.methods).map(([label, symbol]) => vmodItem(label, CompletionItemKind.Method, symbol));
-  const state = sub && stateOf(sub);
+  const state = sub && stateOf(sub, settings.target);
   const availableVariables = Object.entries(variables)
     .filter(([, info]) => (!info.since || targetAtLeast(settings.target, info.since)) && (!state || info.subs === '*' || info.subs.includes(state)))
     .map(([label, info]) => item(label.replace('.*', ''), CompletionItemKind.Variable, info.doc));
-  const subroutines = Object.keys(returnActions).filter((name) => !builtinHelpers[name] || targetAtLeast(settings.target, builtinHelpers[name].since));
+  const subroutines = builtinSubs(settings.target);
   return [...availableVariables, ...subroutines.map(label => item(label, CompletionItemKind.Method, 'Built-in VCL subroutine')), ...['backend', 'acl', 'sub', 'include', 'import', 'set', 'unset', 'return'].map(label => item(label, CompletionItemKind.Keyword, 'VCL keyword'))];
 });
 
@@ -140,7 +141,7 @@ connection.onHover((params: HoverParams): Hover | null => {
   const document = documents.get(params.textDocument.uri); if (!document) return null;
   const word = wordAt(document, params.position);
   const line = document.getText(Range.create(Position.create(params.position.line, 0), Position.create(params.position.line + 1, 0)));
-  const markdown = hoverMarkdown(word, line);
+  const markdown = hoverMarkdown(word, line, settings.target);
   if (markdown) return { contents: { kind: MarkupKind.Markdown, value: markdown } };
   const fn = /^([A-Za-z_]\w*)\.(\w+)$/.exec(word);
   const symbol = fn && (vmodSymbol(fn[1], fn[2]) ?? instanceObject(document, fn[1])?.methods[fn[2]]);

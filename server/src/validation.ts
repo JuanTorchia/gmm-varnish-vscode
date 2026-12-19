@@ -1,6 +1,6 @@
 import { Diagnostic, DiagnosticSeverity, Range } from 'vscode-languageserver/node';
 import { TextDocument } from 'vscode-languageserver-textdocument';
-import { banVariables, defaults, returnActions, Settings, stateOf, targetAtLeast, targetNames, Target, variableInfo, vmodCatalog, vmodSymbol } from './model';
+import { banVariables, builtinSubs, defaults, returnActionsOf, Settings, stateOf, subSince, targetAtLeast, targetNames, Target, variableInfo, vmodCatalog, vmodSymbol } from './model';
 import { findRemovedActions, maskLiterals, removedActionReplacement, removedActions } from './removedActions';
 import { tokenize } from './tokenizer';
 import { hasVersionHeader, ProgramContext, referencedNames } from './workspace';
@@ -18,6 +18,7 @@ export function validateVclDocument(document: TextDocument, settings: Settings =
   const text = document.getText();
   const diagnostics: Diagnostic[] = [];
   const lines = text.split(/\r?\n/);
+  const codeLines = maskLiterals(text).split(/\r?\n/);
   let depth = 0;
   let currentSub: string | undefined;
   const imports = new Set<string>();
@@ -28,8 +29,15 @@ export function validateVclDocument(document: TextDocument, settings: Settings =
 
   lines.forEach((line, lineNumber) => {
     const code = line.replace(/#.*$/, '');
-    const sub = /^\s*sub\s+([A-Za-z_][\w]*)\s*\{/.exec(code);
-    if (sub) currentSub = sub[1];
+    const masked = codeLines[lineNumber];
+    const sub = /^\s*sub\s+([A-Za-z_][\w]*)\s*\{/.exec(masked);
+    if (sub) {
+      currentSub = sub[1];
+      const reserved = reservedSubroutine(currentSub, settings.target);
+      if (reserved) diagnostics.push(diag(lineNumber, masked.indexOf(currentSub, sub[0].indexOf('sub') + 3), currentSub.length, reserved.message, reserved.code));
+    }
+    const state = currentSub && stateOf(currentSub, settings.target);
+    const actions = currentSub && returnActionsOf(currentSub, settings.target);
     const imported = /^\s*import\s+([A-Za-z_][\w]*)\b/.exec(code);
     if (imported) {
       imports.add(imported[1]);
@@ -39,20 +47,20 @@ export function validateVclDocument(document: TextDocument, settings: Settings =
     const backend = /^\s*backend\s+([A-Za-z_][\w]*)/.exec(code);
     if (backend) declaredBackends.add(backend[1]);
 
-    for (const match of code.matchAll(/return\s*\(\s*([A-Za-z_][\w]*)/g)) {
-      if (currentSub && returnActions[currentSub] && !returnActions[currentSub].includes(match[1])) {
-        diagnostics.push(diag(lineNumber, match.index! + match[0].lastIndexOf(match[1]), match[1].length, `return(${match[1]}) is not valid in ${currentSub}. Valid actions: ${returnActions[currentSub].join(', ')}.`, 'vcl-return-action'));
+    for (const match of masked.matchAll(/return\s*\(\s*([A-Za-z_][\w]*)/g)) {
+      if (actions && !actions.includes(match[1])) {
+        diagnostics.push(diag(lineNumber, match.index! + match[0].lastIndexOf(match[1]), match[1].length, `return(${match[1]}) is not valid in ${currentSub}. Valid actions: ${actions.join(', ')}.`, 'vcl-return-action'));
       }
     }
 
     const codeOutsideStrings = code.replace(/"[^"]*"/g, (literal) => `"${' '.repeat(literal.length - 2)}"`);
-    for (const match of codeOutsideStrings.matchAll(/\b(?:req0?|bereq|beresp|resp|obj|client|server)\.[A-Za-z_][\w.-]*/g)) {
+    for (const match of codeOutsideStrings.matchAll(/\b(?:req0?|bereq|beresp|resp|obj(?:_stale)?|client|server)\.[A-Za-z_][\w.-]*/g)) {
       const variable = match[0];
       const info = variableInfo(variable);
       if (info?.since && !targetAtLeast(settings.target, info.since)) {
         diagnostics.push(diag(lineNumber, match.index!, variable.length, `${variable} requires ${targetNames[info.since as Target]}.`, 'vcl-version'));
       }
-      if (info && currentSub && returnActions[currentSub] && info.subs !== '*' && !info.subs.includes(stateOf(currentSub))) {
+      if (info && state && info.subs !== '*' && !info.subs.includes(state)) {
         diagnostics.push(diag(lineNumber, match.index!, variable.length, `${variable} is not available in ${currentSub}.`, 'vcl-variable-context'));
       }
       const mutation = code.slice(0, match.index).match(/\b(set|unset)\s*$/);
@@ -94,8 +102,10 @@ export function validateVclDocument(document: TextDocument, settings: Settings =
       diagnostics.push(diag(lineNumber, start, 6, 'The remove statement is obsolete in VCL 4; use unset.', 'vcl-deprecated'));
     }
 
-    for (const char of code) { if (char === '{') depth++; if (char === '}') depth--; }
-    if (depth < 0) { diagnostics.push(diag(lineNumber, code.indexOf('}'), 1, 'Unexpected closing brace.', 'vcl-parse', DiagnosticSeverity.Error)); depth = 0; }
+    for (let index = 0; index < masked.length; index++) {
+      if (masked[index] === '{') depth++;
+      if (masked[index] === '}' && --depth < 0) { diagnostics.push(diag(lineNumber, index, 1, 'Unexpected closing brace.', 'vcl-parse', DiagnosticSeverity.Error)); depth = 0; }
+    }
     if (currentSub && depth === 0) currentSub = undefined;
   });
 
@@ -121,6 +131,25 @@ export function validateVclDocument(document: TextDocument, settings: Settings =
     }
   }
   return diagnostics;
+}
+
+/** varnishd rejects `sub vcl_*` unless builtin.vcl of the release defines it (lib/libvcc/vcc_parse.c). */
+function reservedSubroutine(sub: string, target: Target): { message: string; code: string } | undefined {
+  if (!sub.startsWith('vcl_') || stateOf(sub, target)) return undefined;
+  const since = subSince(sub);
+  if (since && !targetAtLeast(target, since)) return { message: `${sub} requires ${targetNames[since]}.`, code: 'vcl-version' };
+  const suggestion = builtinSubs(target).find((name) => editDistance(sub, name) <= 2);
+  return { message: `${sub} is not a built-in subroutine of ${targetNames[target]}; names starting with vcl_ are reserved.${suggestion ? ` Did you mean ${suggestion}?` : ''}`, code: 'vcl-reserved-subroutine' };
+}
+
+function editDistance(a: string, b: string): number {
+  let previous = Array.from({ length: b.length + 1 }, (_, index) => index);
+  for (let i = 1; i <= a.length; i++) {
+    const current = [i];
+    for (let j = 1; j <= b.length; j++) current[j] = Math.min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    previous = current;
+  }
+  return previous[b.length];
 }
 
 function removedFunction(line: number, character: number, length: number, name: string, target: Target, replacement?: string): Diagnostic {

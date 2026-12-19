@@ -23,4 +23,5 @@ server/out/workspace.*
 docs/images/*.svg
 images/*.svg
 server/out/vmods.generated.*
+server/out/builtins.generated.*
 client/out/ratingPrompt*.*
