@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.4 — 2026-12-19
+
+- Stop reporting false brace errors when a `{` or `}` sits in a string, a long string `{"..."}`, inline C or a `//` or `/* */` comment, or after a `#` inside a string such as `"\#"`. About one in eleven public VCL files hit this, including laradock and the widely copied mattiasgeniar templates.
+- Add the Varnish Cache 8.0 target (`vcl.target: varnish-8.0`).
+- Accept `vcl_backend_refresh` with `return (merge)`, `return (obj_stale)` and `return (beresp)`, the read-only `obj_stale.*` variables and `beresp.was_304` on Varnish Cache 8.0 and Vinyl Cache 9.0/9.1, and report them on older targets.
+- Warn about `sub vcl_*` names the selected target does not define, such as a misspelled `vcl_recive`, which varnishd rejects, and suggest the closest built-in subroutine.
+- Check return actions against the selected target: `return (miss)` in `vcl_hit` is valid on VCL 4.1, `return (fetch)` on VCL 4.0 and 4.1, and neither on later releases. Built-in helper subroutines such as `vcl_req_host` or `vcl_beresp_stale` are checked like the state that calls them.
+- Generate the built-in subroutines and return actions of every target from the upstream `builtin.vcl` and reference, and validate each upstream `builtin.vcl` with zero diagnostics.
+
 ## 0.5.3 — 2026-12-17
 
 - Rename the Marketplace and Open VSX listing to **VCL Language Support for Varnish and Vinyl Cache** and rewrite its description and keywords so searches for Varnish, VCL and Vinyl Cache find it. Commands and settings keep the **VCL Config** name, and the extension ID `gmm.gmm-varnish-vscode` does not change.

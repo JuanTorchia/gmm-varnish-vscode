@@ -6,7 +6,8 @@ const { validateVclDocument } = require('../server/out/validation.js');
 
 const corpusRoot = path.join(__dirname, 'fixtures', 'corpus', 'varnish-cache');
 const fixtures = fs.readdirSync(corpusRoot).filter((name) => name.endsWith('.vcl')).sort();
-const varnishSettings = { ...defaults, target: 'varnish-7.7', upgradeChecks: false };
+// The commit predates Varnish Cache 8.0.0 but already has vcl_backend_refresh.
+const varnishSettings = { ...defaults, target: 'varnish-8.0', upgradeChecks: false };
 
 test('validates 100 upstream VCL programs without errors or warnings', () => {
   expect(fixtures).toHaveLength(100);

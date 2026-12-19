@@ -83,7 +83,7 @@ test('checks where the Vinyl Cache 9.1 variables are available and writable', ()
 test('validates the return actions of vcl_beresp_http10 like vcl_backend_response', () => {
   expect(validate('sub vcl_beresp_http10 {\n  return (pass(10s));\n}\nsub vcl_backend_response {\n  return (error(503));\n}')).toEqual([]);
   expect(validate('sub vcl_beresp_http10 {\n  return (hash);\n}')).toEqual([
-    'vcl-return-action: return(hash) is not valid in vcl_beresp_http10. Valid actions: deliver, retry, abandon, pass, error, fail.',
+    'vcl-return-action: return(hash) is not valid in vcl_beresp_http10. Valid actions: fail, abandon, deliver, retry, pass, error.',
   ]);
 });
 
@@ -101,7 +101,7 @@ test('describes the Vinyl Cache 9.1 additions on hover', () => {
   expect(hoverMarkdown('req0.url', '')).toContain('Requires Vinyl Cache 9.1.');
   expect(hoverMarkdown('obj.hfm', 'ban("obj.hfm == true");')).toContain('hit-for-miss');
   expect(hoverMarkdown('obj.uncacheable', '')).toContain('Usable in ban() from Vinyl Cache 9.1.');
-  expect(hoverMarkdown('vcl_beresp_http10', '')).toContain('Allowed returns: `deliver`, `retry`, `abandon`, `pass`, `error`, `fail`.');
+  expect(hoverMarkdown('vcl_beresp_http10', '')).toContain('Allowed returns: `fail`, `abandon`, `deliver`, `retry`, `pass`, `error`.');
   expect(hoverMarkdown('QUERY', 'if (req.method == "QUERY") {')).toContain('Requires Vinyl Cache 9.1.');
   expect(hoverMarkdown('QUERY', 'set req.http.x = "QUERY";')).toBeUndefined();
   expect(hoverMarkdown('resp.storage', '')).toContain('Read/write in: vcl_synth.');
@@ -112,7 +112,7 @@ test('accepts return (vcl(label)) in vcl_recv and return (fail) in vcl_hash and 
   expect(validate('sub vcl_hash {\n  if (!req.http.host) { return (fail("no host")); }\n  return (lookup);\n}')).toEqual([]);
   expect(validate('sub vcl_purge {\n  return (fail);\n}')).toEqual([]);
   expect(validate('sub vcl_deliver {\n  return (vcl(label_a));\n}')).toEqual([
-    'vcl-return-action: return(vcl) is not valid in vcl_deliver. Valid actions: deliver, restart, synth, fail.',
+    'vcl-return-action: return(vcl) is not valid in vcl_deliver. Valid actions: fail, synth, restart, deliver.',
   ]);
 });
 

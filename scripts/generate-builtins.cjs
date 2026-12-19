@@ -1,0 +1,152 @@
+#!/usr/bin/env node
+// Regenerates server/src/builtins.generated.ts: for each vcl.target, the
+// subroutines of its builtin.vcl (bin/varnishd/builtin.vcl, bin/vinyld/builtin.vcl)
+// with the state each one runs in, and the return actions of every state
+// (lib/libvcc/generate.py up to VCL 4.1, doc/sphinx/reference/vcl_step.rst later)
+// from https://code.vinyl-cache.org/vinyl-cache/vinyl-cache.
+// Run with `npm run builtins:generate`.
+//
+//   --cache <dir>   keep downloaded files in <dir> and reuse them on later runs
+//   --check         fail if the generated file differs from the committed one
+
+const fs = require('node:fs');
+const path = require('node:path');
+
+const API = 'https://code.vinyl-cache.org/api/v1/repos/vinyl-cache/vinyl-cache';
+const OUTPUT = path.resolve(__dirname, '..', 'server', 'src', 'builtins.generated.ts');
+const RELEASES = [
+  { target: 'varnish-4.0', tag: 'varnish-4.0.5' },
+  { target: 'varnish-4.1', tag: 'varnish-4.1.11' },
+  { target: 'varnish-7.7', tag: 'varnish-7.7.3' },
+  { target: 'varnish-8.0', tag: 'varnish-8.0.2' },
+  { target: 'vinyl-9.0', tag: 'vinyl-cache-9.0.2' },
+  { target: 'vinyl-9.1', tag: 'vinyl-cache-9.1.0' },
+];
+
+function parseArgs(argv) {
+  const args = { cache: undefined, check: false };
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === '--cache') args.cache = argv[++i];
+    else if (argv[i] === '--check') args.check = true;
+    else throw new Error(`Unknown argument: ${argv[i]}`);
+  }
+  return args;
+}
+
+async function fetchText(url, cacheDir) {
+  const cacheFile = cacheDir ? path.join(cacheDir, url.replace(/^https:\/\//, '').replace(/[^\w.-]+/g, '__')) : undefined;
+  if (cacheFile && fs.existsSync(cacheFile)) return fs.readFileSync(cacheFile, 'utf8');
+  const response = await fetch(url, { signal: AbortSignal.timeout(60_000) });
+  if (response.status === 404) return undefined;
+  if (!response.ok) throw new Error(`GET ${url} -> ${response.status}`);
+  const body = await response.text();
+  if (cacheFile) {
+    fs.mkdirSync(cacheDir, { recursive: true });
+    fs.writeFileSync(cacheFile, body);
+  }
+  return body;
+}
+
+async function fetchFirst(tag, paths, cacheDir) {
+  for (const file of paths) {
+    const text = await fetchText(`${API}/raw/${file}?ref=${tag}`, cacheDir);
+    if (text !== undefined) return text;
+  }
+  throw new Error(`None of ${paths.join(', ')} exists at ${tag}`);
+}
+
+/** Each subroutine of builtin.vcl mapped to the state that reaches it through `call`. */
+function parseBuiltin(source) {
+  const code = source.replace(/#.*$/gm, '');
+  const calls = {};
+  for (const match of code.matchAll(/\bsub\s+(vcl_\w+)\s*\{([\s\S]*?)\n\}/g)) {
+    calls[match[1]] = Array.from(match[2].matchAll(/\bcall\s+(\w+)\s*;/g), (call) => call[1]);
+  }
+  const called = new Set(Object.values(calls).flat());
+  const subs = {};
+  for (const state of Object.keys(calls).filter((name) => !called.has(name))) {
+    const queue = [state];
+    while (queue.length) {
+      const sub = queue.shift();
+      if (subs[sub] && subs[sub] !== state) throw new Error(`${sub} is called from both ${subs[sub]} and ${state}`);
+      subs[sub] = state;
+      queue.push(...calls[sub]);
+    }
+  }
+  return subs;
+}
+
+/** The `returns` table of lib/libvcc/generate.py (VCL 4.0 and 4.1). */
+function parseGeneratePy(source) {
+  const table = /^returns\s*=\s*\(([\s\S]*?)^\)/m.exec(source)[1].replace(/#.*$/gm, '');
+  const returns = {};
+  for (const match of table.matchAll(/\(\s*'(\w+)',\s*"\w*",\s*\(([^)]*)\)\s*\)/g)) {
+    returns[`vcl_${match[1]}`] = Array.from(match[2].matchAll(/'(\w+)'/g), (action) => action[1]);
+  }
+  return returns;
+}
+
+/** The `| ``action`` ` lists under each `vcl_*` heading of vcl_step.rst, as libvcc's generate.py reads them. */
+function parseVclStep(source) {
+  const lines = source.split(/\r?\n/);
+  const returns = {};
+  let state;
+  lines.forEach((line, index) => {
+    if (line.startsWith('~~~~~') && /^vcl_\w+$/.test(lines[index - 1])) returns[state = lines[index - 1]] = [];
+    else if (state && line.startsWith('  | ``') && line.endsWith('``')) returns[state].push(line.slice(6, -2).split('(')[0]);
+  });
+  return returns;
+}
+
+async function build(cacheDir) {
+  const result = {};
+  for (const { target, tag } of RELEASES) {
+    const subs = parseBuiltin(await fetchFirst(tag, ['bin/vinyld/builtin.vcl', 'bin/varnishd/builtin.vcl'], cacheDir));
+    const legacy = await fetchText(`${API}/raw/lib/libvcc/generate.py?ref=${tag}`, cacheDir);
+    const returns = /^returns\s*=\s*\(/m.test(legacy ?? '')
+      ? parseGeneratePy(legacy)
+      : parseVclStep(await fetchFirst(tag, ['doc/sphinx/reference/vcl_step.rst'], cacheDir));
+    for (const state of new Set(Object.values(subs))) {
+      if (!returns[state]?.length) throw new Error(`${tag}: no return actions for ${state}`);
+    }
+    result[target] = { subs, returns };
+  }
+  return result;
+}
+
+function render(builtins) {
+  return `// Generated by scripts/generate-builtins.cjs from builtin.vcl and the return
+// actions of ${RELEASES.map((release) => release.tag).join(', ')}
+// (${API.replace('/api/v1/repos', '')}).
+// Do not edit by hand; run \`npm run builtins:generate\`.
+
+export interface BuiltinVcl {
+  /** Every subroutine of builtin.vcl, mapped to the state whose variables and return actions apply in it. */
+  subs: Record<string, string>;
+  returns: Record<string, readonly string[]>;
+}
+
+export const builtinVcl: Record<string, BuiltinVcl> = ${JSON.stringify(builtins, null, 2)};
+`;
+}
+
+async function main() {
+  const args = parseArgs(process.argv.slice(2));
+  const output = render(await build(args.cache));
+  if (!args.check) {
+    fs.writeFileSync(OUTPUT, output);
+    console.log(`Wrote ${path.relative(process.cwd(), OUTPUT)}`);
+    return;
+  }
+  if (fs.readFileSync(OUTPUT, 'utf8') !== output) {
+    console.error(`${path.relative(process.cwd(), OUTPUT)} is out of date; run npm run builtins:generate.`);
+    process.exitCode = 1;
+  } else {
+    console.log('Built-in subroutines and return actions are up to date.');
+  }
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

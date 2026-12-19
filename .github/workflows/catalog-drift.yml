@@ -4,6 +4,8 @@ name: VMOD catalog drift
 # releases no longer match server/src/vmods.generated.ts, or when upstream tags
 # a newer Vinyl Cache release. Fix by running `npm run vmods:generate` (adding
 # the new release to scripts/generate-vmods.cjs first) and opening a PR.
+# Also fails when builtin.vcl or the return actions of the pinned releases no
+# longer match server/src/builtins.generated.ts (`npm run builtins:generate`).
 on:
   schedule:
     - cron: "0 9 * * 1"
@@ -25,3 +27,7 @@ jobs:
 
       - name: Compare the VMOD catalog with Vinyl Cache upstream
         run: npm run vmods:check
+
+      - name: Compare the built-in subroutines and return actions with upstream
+        if: always()
+        run: npm run builtins:check
