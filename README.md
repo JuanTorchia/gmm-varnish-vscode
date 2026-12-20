@@ -1,4 +1,4 @@
-# VCL Language Support for Varnish and Vinyl Cache
+# Varnish VCL Config
 
 Varnish and Vinyl Cache language intelligence for VS Code: catch invalid VCL, navigate a configuration, and plan a Vinyl 9 migration without leaving the editor.
 

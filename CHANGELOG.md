@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.5 — 2026-12-20
+
+- Rename the Marketplace and Open VSX listing to **Varnish VCL Config**. The description, keywords, commands, settings and the extension ID `gmm.gmm-varnish-vscode` do not change.
+
 ## 0.5.4 — 2026-12-19
 
 - Stop reporting false brace errors when a `{` or `}` sits in a string, a long string `{"..."}`, inline C or a `//` or `/* */` comment, or after a `#` inside a string such as `"\#"`. About one in eleven public VCL files hit this, including laradock and the widely copied mattiasgeniar templates.
