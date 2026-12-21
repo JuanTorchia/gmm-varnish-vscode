@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.7 — 2026-12-21
+
+- The extension no longer turns off in Restricted Mode. VS Code disabled it entirely in an untrusted workspace because it did not declare Workspace Trust support, so a repository opened without trusting it lost syntax highlighting, diagnostics, hovers and completion. The extension runs no programs and opens no connections, so it now declares full support for untrusted workspaces and works the same there.
+- The manifest declares Workspace Trust support, and a test fails if the extension or its language server starts running programs or opening connections, so that support is reviewed again.
+
 ## 0.5.6 — 2026-12-21
 
 - Resolve `include +glob "./conf.d/*.vcl";` (Varnish 7.0 and later) relative to the including file and its parent folders. Files it matches no longer get a false `Add a VCL version declaration` warning and see the imports and backends of the rest of the program.
