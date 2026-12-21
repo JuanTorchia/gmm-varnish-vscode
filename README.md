@@ -22,6 +22,12 @@ Open source on [GitHub](https://github.com/JuanTorchia/gmm-varnish-vscode). If i
 
 Requires VS Code **1.110.0 or newer**. The language server supports VCL 4.0/4.1, Varnish Cache 7.7, Varnish Cache 8.0, Vinyl Cache 9.0 and Vinyl Cache 9.1 targets.
 
+## Quality evidence and release cadence
+
+Changes accumulate on [`main`](https://github.com/JuanTorchia/gmm-varnish-vscode/commits/main) and in the [Unreleased changelog](CHANGELOG.md#unreleased) without publishing a version for every merge. Stable releases are limited to at most one per week, on Mondays. Before a stable tag is created, the candidate commit must have successful [CI](https://github.com/JuanTorchia/gmm-varnish-vscode/actions/workflows/ci.yml) and [CodeQL](https://github.com/JuanTorchia/gmm-varnish-vscode/actions/workflows/codeql.yml) results, passing [upstream corpus tests](test/corpus.test.js), and a successful manual [VMOD catalog drift](https://github.com/JuanTorchia/gmm-varnish-vscode/actions/workflows/catalog-drift.yml) run.
+
+Only a fix for a disclosed CVE or a critical crash that prevents normal use may bypass that cadence, and the exception must be recorded in the changelog and release notes. A pre-release channel is not configured. See the [release policy](docs/release.md), [test commands](CONTRIBUTING.md), [releases](https://github.com/JuanTorchia/gmm-varnish-vscode/releases), [contribution guide](CONTRIBUTING.md), and [security policy](SECURITY.md) for the records and procedures.
+
 ## Features and examples
 
 | Workflow | Try it | What it demonstrates |
