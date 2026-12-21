@@ -2,7 +2,7 @@
   "name": "gmm-varnish-vscode",
   "displayName": "Varnish VCL Config",
   "description": "Varnish VCL language support for VS Code with a linter that validates VCL 4.0/4.1 and Vinyl Cache 9, a formatter, autocompletion, hover docs, go to definition and snippets.",
-  "version": "0.5.5",
+  "version": "0.5.6",
   "publisher": "gmm",
   "author": {
     "name": "Juan Torchia"

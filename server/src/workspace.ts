@@ -13,7 +13,7 @@ export interface ProgramContext {
   implicitDefaults: ReadonlySet<string>;
 }
 
-type Statement = { include: string } | { backend: string };
+type Statement = { include: string; glob: boolean } | { backend: string };
 
 interface FileFacts {
   text: string;
@@ -42,8 +42,15 @@ function factsOf(text: string): FileFacts {
     header: hasVersionHeader(code),
     imports: Array.from(code.matchAll(/^\s*import\s+([A-Za-z_]\w*)\b/gm), (match) => match[1]),
     references: referencedNames(code),
-    statements: Array.from(code.matchAll(/^\s*(?:include\s+"([^"]+)"|backend\s+([A-Za-z_]\w*))/gm), (match) => match[1] !== undefined ? { include: match[1] } : { backend: match[2] }),
+    statements: Array.from(code.matchAll(/^\s*(?:include\s+(\+glob\s+)?"([^"]+)"|backend\s+([A-Za-z_]\w*))/gm), (match) => match[2] !== undefined ? { include: match[2], glob: Boolean(match[1]) } : { backend: match[3] }),
   };
+}
+
+/** A glob(3) pattern as a regular expression over `/`-separated paths: `*`, `?` and `[...]` never cross a folder. */
+function globRegExp(pattern: string): RegExp {
+  const source = pattern.split(path.sep).join('/').replace(/\[(!?)([^\]/]*)\]|[*?]|[^*?[]+|\[/g, (part, negated: string | undefined, set: string | undefined) =>
+    set !== undefined ? `[${negated ? '^' : ''}${set.replace(/[\\^]/g, '\\$&')}]` : part === '*' ? '[^/]*' : part === '?' ? '[^/]' : part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  return new RegExp(`^${source}$`);
 }
 
 /** The `.vcl` files under the given folders, skipping hidden folders, node_modules and files over the size limit. */
@@ -101,13 +108,18 @@ export class VclWorkspace {
   }
 
   /** Varnish looks up relative includes next to the including file and in vcl_path, usually the main file's folder: try every parent folder. */
-  private resolve(from: string, target: string): string | undefined {
-    if (path.isAbsolute(target)) return this.files.has(target) ? target : undefined;
-    for (let dir = path.dirname(from); ; dir = path.dirname(dir)) {
-      const candidate = path.join(dir, target);
-      if (this.files.has(candidate)) return candidate;
-      if (path.dirname(dir) === dir) return undefined;
+  private resolve(from: string, statement: { include: string; glob: boolean }): string[] {
+    const dirs: string[] = [];
+    if (path.isAbsolute(statement.include)) dirs.push('');
+    else for (let dir = path.dirname(from); ; dir = path.dirname(dir)) { dirs.push(dir); if (path.dirname(dir) === dir) break; }
+    for (const dir of dirs) {
+      const candidate = dir ? path.join(dir, statement.include) : path.normalize(statement.include);
+      if (!statement.glob) { if (this.files.has(candidate)) return [candidate]; continue; }
+      const pattern = globRegExp(candidate);
+      const matches = Array.from(this.files.keys()).filter((file) => pattern.test(file.split(path.sep).join('/'))).sort();
+      if (matches.length) return matches;
     }
+    return [];
   }
 
   private includerMap(): Map<string, Set<string>> {
@@ -115,8 +127,8 @@ export class VclWorkspace {
     const includers = new Map<string, Set<string>>();
     for (const [file, facts] of this.files) {
       for (const statement of facts.statements) {
-        const target = 'include' in statement ? this.resolve(file, statement.include) : undefined;
-        if (target && target !== file) includers.set(target, (includers.get(target) ?? new Set()).add(file));
+        if (!('include' in statement)) continue;
+        for (const target of this.resolve(file, statement)) if (target !== file) includers.set(target, (includers.get(target) ?? new Set()).add(file));
       }
     }
     return this.includers = includers;
@@ -142,7 +154,7 @@ export class VclWorkspace {
     members.add(main);
     for (const statement of this.files.get(main)!.statements) {
       if ('backend' in statement) backends.push(statement.backend);
-      else { const target = this.resolve(main, statement.include); if (target) this.program(target, backends, members); }
+      else for (const target of this.resolve(main, statement)) this.program(target, backends, members);
     }
     return members;
   }

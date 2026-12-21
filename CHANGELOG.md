@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.6 — 2026-12-21
+
+- Resolve `include +glob "./conf.d/*.vcl";` (Varnish 7.0 and later) relative to the including file and its parent folders. Files it matches no longer get a false `Add a VCL version declaration` warning and see the imports and backends of the rest of the program.
+
 ## 0.5.5 — 2026-12-20
 
 - Rename the Marketplace and Open VSX listing to **Varnish VCL Config**. The description, keywords, commands, settings and the extension ID `gmm.gmm-varnish-vscode` do not change.
