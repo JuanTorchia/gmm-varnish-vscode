@@ -80,3 +80,35 @@ test('include paths resolve relative to the including file and skip files over t
   expect(workspace.contextFor(ws('main/sub/b.vcl')).included).toBe(true);
   expect(findVclFiles([fixture], 10)).toEqual([]);
 });
+
+test('a program split with include +glob has no diagnostics in the main file or the matched files', () => {
+  const globFixture = path.join(__dirname, 'fixtures', 'includes-glob');
+  const workspace = new VclWorkspace();
+  const files = findVclFiles([globFixture]);
+  for (const file of files) workspace.set(file, fs.readFileSync(file, 'utf8'));
+  expect(files.length).toBe(3);
+  for (const file of files) expect({ file: path.relative(globFixture, file), diagnostics: codes(workspace, file) }).toEqual({ file: path.relative(globFixture, file), diagnostics: [] });
+});
+
+test('include +glob matches only files in the pattern folder, relative to the including file or a parent folder', () => {
+  const workspace = inMemory({
+    'main/default.vcl': 'vcl 4.1;\ninclude +glob "./conf.d/*.vcl";\ninclude +glob "shared/b?.vcl";\n',
+    'main/conf.d/a.vcl': 'sub a {}\n',
+    'main/conf.d/nested/deep.vcl': 'sub deep {}\n',
+    'main/conf.d/notes.txt.vcl.bak': 'sub bak {}\n',
+    'shared/b1.vcl': 'sub b1 {}\n',
+    'shared/b12.vcl': 'sub b12 {}\n',
+  });
+  expect(workspace.contextFor(ws('main/conf.d/a.vcl')).included).toBe(true);
+  expect(workspace.contextFor(ws('shared/b1.vcl')).included).toBe(true);
+  expect(workspace.contextFor(ws('main/conf.d/nested/deep.vcl')).included).toBe(false);
+  expect(workspace.contextFor(ws('shared/b12.vcl')).included).toBe(false);
+});
+
+test('a file matched by include +glob still reports VMODs that no file of the program imports', () => {
+  const workspace = inMemory({
+    'default.vcl': 'vcl 4.1;\ninclude +glob "./lib/*.vcl";\n',
+    'lib/a.vcl': 'sub normalize { set req.url = std.tolower(req.url); }\n',
+  });
+  expect(codes(workspace, ws('lib/a.vcl'))).toEqual(['vcl-vmod-import: Import std before calling std.tolower().']);
+});

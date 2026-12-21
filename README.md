@@ -42,7 +42,7 @@ Every example is commented for people and opened by the real extension host in C
 - Context-aware completion and hover with signatures for built-in subroutines, return actions, VCL variables, and the VMODs bundled with Vinyl Cache: `std`, `directors`, `blob`, `cookie`, `h2`, `math`, `proxy`, `purge` and `unix`, including methods of director and blob objects.
 - Return-action validation per built-in subroutine and read/write validation for request, backend and response variables.
 - Hover documentation, document symbols and Go to Definition for backends, ACLs, subroutines and included files.
-- Programs split with `include` are validated as a whole: included files need no `vcl 4.1;` header and see the imports and backends of the rest of the program.
+- Programs split with `include` or `include +glob` are validated as a whole: included files need no `vcl 4.1;` header and see the imports and backends of the rest of the program.
 - Lint for deprecated syntax, missing VMOD imports, unknown functions, functions newer than the selected target, and unused backends (backends added to a director with `.add_backend()` count as used).
 - Varnish-to-Vinyl 9 checks, including removed `beresp.storage_hint`, deprecated `req.ttl`, and `std.real2integer()`, `std.real2time()`, `std.time2integer()` and `std.time2real()`, which Varnish Cache 8.0 removed.
 - Vinyl Cache 9.1 upgrade checks: the removed `synthetic()` action, with a quick fix to `resp.body` or `beresp.body`, and IPv4-mapped IPv6 addresses in ACLs, which no longer match.
