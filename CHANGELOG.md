@@ -3,6 +3,8 @@
 ## Unreleased
 
 - Document the public quality evidence and stable release policy: changes accumulate on `main`, releases are limited to Mondays and at most one per week, CI, CodeQL, corpus, and upstream drift checks must pass, and only a disclosed CVE or critical crash may bypass the cadence. No pre-release channel is configured.
+- Format Document indents the continuation lines of a condition or call split over several lines one level while its parenthesis is open, instead of flattening them to the column of the statement.
+- Format Document uses tabs when the editor is set to indent with tabs. It always wrote spaces.
 
 ## 0.5.7 — 2026-12-21
 

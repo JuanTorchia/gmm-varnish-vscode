@@ -177,7 +177,7 @@ connection.onDocumentSymbol((params: DocumentSymbolParams): DocumentSymbol[] => 
 
 connection.onDocumentFormatting((params: DocumentFormattingParams): TextEdit[] => {
   const document = documents.get(params.textDocument.uri); if (!document) return [];
-  const formatted = formatVcl(document.getText(), params.options.tabSize || 4);
+  const formatted = formatVcl(document.getText(), params.options.tabSize || 4, params.options.insertSpaces);
   return formatted === document.getText() ? [] : [TextEdit.replace(fullRange(document), formatted)];
 });
 

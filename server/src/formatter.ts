@@ -1,13 +1,14 @@
-import { tokenize } from './tokenizer';
+import { Token, tokenize } from './tokenizer';
 
 /**
- * Re-indents VCL by brace depth. Lines that start inside a multi-line string,
- * inline C block or block comment are kept byte for byte, and the result ends
- * with exactly one line break, so formatting is idempotent.
+ * Re-indents VCL by brace depth, plus one level while a parenthesis is open.
+ * Lines that start inside a multi-line string, inline C block or block comment
+ * are kept byte for byte, and the result ends with exactly one line break, so
+ * formatting is idempotent.
  */
-export function formatVcl(text: string, tabSize = 4): string {
+export function formatVcl(text: string, tabSize = 4, insertSpaces = true): string {
   const eol = text.includes('\r\n') ? '\r\n' : '\n';
-  const indent = ' '.repeat(tabSize);
+  const indent = insertSpaces ? ' '.repeat(tabSize) : '\t';
   const lines: { start: number; end: number }[] = [];
   for (let start = 0; start <= text.length;) {
     const newline = text.indexOf('\n', start);
@@ -18,8 +19,10 @@ export function formatVcl(text: string, tabSize = 4): string {
   }
 
   const tokens = tokenize(text);
+  const code = blankNonCode(text, tokens);
   const output: { text: string; blank: boolean }[] = [];
   let depth = 0;
+  let parens = 0;
   let index = 0;
   let blankRun = 0;
   for (const line of lines) {
@@ -44,13 +47,31 @@ export function formatVcl(text: string, tabSize = 4): string {
       if (!content) {
         if (++blankRun <= 1) output.push({ text: '', blank: true });
       } else {
-        output.push({ text: indent.repeat(Math.max(0, depth - (leadingClose ? 1 : 0))) + content, blank: false });
+        const leadingParens = /^[\s)]*/.exec(raw)![0].replace(/\s/g, '').length;
+        const continuation = !leadingClose && parens > leadingParens ? 1 : 0;
+        output.push({ text: indent.repeat(Math.max(0, depth - (leadingClose ? 1 : 0)) + continuation) + content, blank: false });
         blankRun = 0;
       }
     }
     depth = Math.max(0, depth + opens - closes);
+    for (const char of code.slice(line.start, line.end)) {
+      if (char === '(') parens++;
+      else if (char === ')') parens = Math.max(0, parens - 1);
+      // No VCL expression contains these, so an unclosed parenthesis ends with its statement.
+      else if (char === ';' || char === '{' || char === '}') parens = 0;
+    }
   }
 
   while (output.length > 0 && output[output.length - 1].blank) output.pop();
   return output.length === 0 ? '' : output.map((line) => line.text).join(eol) + eol;
+}
+
+/** The source with strings, inline C and comments replaced by spaces, at the same offsets. */
+function blankNonCode(text: string, tokens: readonly Token[]): string {
+  let code = '';
+  for (const token of tokens) {
+    if (token.kind === 'open' || token.kind === 'close') continue;
+    code += text.slice(code.length, token.start) + ' '.repeat(token.end - token.start);
+  }
+  return code + text.slice(code.length);
 }
