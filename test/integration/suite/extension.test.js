@@ -57,4 +57,15 @@ suite('VCL Config extension', () => {
     assert.equal(document.getText(), `vcl 4.1;\nprobe health {\n    .request = ${request};\n}\n`);
     assert.equal((await formatEdits() ?? []).length, 0);
   });
+
+  test('formats with tabs when the editor asks for them', async () => {
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'vcl-format-')), 'tabs.vcl');
+    fs.writeFileSync(file, 'vcl 4.1;\nsub vcl_recv {\n\tif (req.method != "GET" &&\nreq.method != "HEAD") {\n\t\treturn (pass);\n\t}\n}\n');
+    const document = await vscode.workspace.openTextDocument(file);
+    const edits = await waitFor(() => vscode.commands.executeCommand('vscode.executeFormatDocumentProvider', document.uri, { tabSize: 4, insertSpaces: false }), (items) => Array.isArray(items) && items.length > 0);
+    const edit = new vscode.WorkspaceEdit();
+    edit.set(document.uri, edits);
+    await vscode.workspace.applyEdit(edit);
+    assert.equal(document.getText(), 'vcl 4.1;\nsub vcl_recv {\n\tif (req.method != "GET" &&\n\t\treq.method != "HEAD") {\n\t\treturn (pass);\n\t}\n}\n');
+  });
 });
