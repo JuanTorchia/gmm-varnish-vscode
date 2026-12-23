@@ -1,6 +1,7 @@
 .git/**
 .gitignore
 .github/**
+orca.yaml
 scripts/**
 test/**
 examples/**
