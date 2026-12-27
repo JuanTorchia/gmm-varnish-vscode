@@ -1,7 +1,7 @@
 {
   "name": "gmm-varnish-vscode",
   "displayName": "Varnish VCL Config",
-  "description": "Varnish VCL language support for VS Code with a linter that validates VCL 4.0/4.1 and Vinyl Cache 9, a formatter, autocompletion, hover docs, go to definition and snippets.",
+  "description": "Varnish VCL language support for VS Code with a linter that validates VCL 4.0/4.1, Varnish Cache 9 and Vinyl Cache 9, a formatter, autocompletion, hover docs, go to definition and snippets.",
   "version": "0.5.7",
   "publisher": "gmm",
   "author": {
@@ -111,6 +111,8 @@
             "varnish-4.1",
             "varnish-7.7",
             "varnish-8.0",
+            "varnish-9.0",
+            "varnish-9.1",
             "vinyl-9.0",
             "vinyl-9.1"
           ],
@@ -119,6 +121,8 @@
             "VCL 4.1",
             "Varnish Cache 7.7",
             "Varnish Cache 8.0",
+            "Varnish Cache 9.0",
+            "Varnish Cache 9.1",
             "Vinyl Cache 9.0",
             "Vinyl Cache 9.1"
           ],
@@ -137,7 +141,7 @@
         "vcl.upgradeChecks": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "Check VCL for Varnish to Vinyl Cache 9.x breaking changes and deprecations, including `std` functions removed in Varnish Cache 8.0."
+          "markdownDescription": "Check VCL for Varnish Cache 9.x and Vinyl Cache 9.x breaking changes and deprecations, including `std` functions removed in Varnish Cache 8.0."
         },
         "vcl.trace.server": {
           "type": "string",
@@ -184,6 +188,7 @@
     "vmods:check": "node scripts/generate-vmods.cjs --check",
     "builtins:generate": "node scripts/generate-builtins.cjs",
     "builtins:check": "node scripts/generate-builtins.cjs --check",
+    "varnishd:check": "node scripts/check-varnishd.cjs",
     "docs:settings": "node scripts/generate-readme-settings.cjs",
     "docs:settings:check": "node scripts/generate-readme-settings.cjs --check",
     "publish": "vsce publish --azure-credential --no-dependencies"

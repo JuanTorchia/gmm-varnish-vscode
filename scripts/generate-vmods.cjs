@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Regenerates server/src/vmods.generated.ts from the `.vcc` interface files of
-// the VMODs bundled with Varnish Cache / Vinyl Cache
-// (https://code.vinyl-cache.org/vinyl-cache/vinyl-cache, vmod/vmod_*.vcc).
+// the VMODs bundled with Varnish Cache / Vinyl Cache (vmod/vmod_*.vcc).
+// scripts/upstream.cjs pins the releases.
 // Run with `npm run vmods:generate`.
 //
 //   --cache <dir>   keep downloaded files in <dir> and reuse them on later runs
@@ -10,44 +10,13 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { RELEASES: allReleases, fetchFile, newerReleases, parseArgs, sources } = require('./upstream.cjs');
 
-const API = 'https://code.vinyl-cache.org/api/v1/repos/vinyl-cache/vinyl-cache';
 const OUTPUT = path.resolve(__dirname, '..', 'server', 'src', 'vmods.generated.ts');
-// Oldest first: a symbol's `since` is the first release that has it, `removedIn`
-// the first release after its last appearance. Functions already in the oldest
-// release are treated as available on every older target.
-const RELEASES = [
-  { target: 'varnish-7.7', tag: 'varnish-7.7.3' },
-  { target: 'varnish-8.0', tag: 'varnish-8.0.2' },
-  { target: 'vinyl-9.0', tag: 'vinyl-cache-9.0.2' },
-  { target: 'vinyl-9.1', tag: 'vinyl-cache-9.1.0' },
-];
-const MODULES = ['std', 'directors', 'blob', 'cookie', 'h2', 'math', 'proxy', 'purge', 'unix'];
+// Functions already in the oldest release read are treated as available on every older target.
+const RELEASES = allReleases.slice(allReleases.findIndex((release) => release.target === 'varnish-7.7'));
+const MODULES = ['std', 'directors', 'blob', 'cookie', 'h2', 'math', 'proxy', 'purge', 'tls', 'unix'];
 const MAX_DOC_CHARS = 600;
-
-function parseArgs(argv) {
-  const args = { cache: undefined, check: false };
-  for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === '--cache') args.cache = argv[++i];
-    else if (argv[i] === '--check') args.check = true;
-    else throw new Error(`Unknown argument: ${argv[i]}`);
-  }
-  return args;
-}
-
-async function fetchText(url, cacheDir) {
-  const cacheFile = cacheDir ? path.join(cacheDir, url.replace(/^https:\/\//, '').replace(/[^\w.-]+/g, '__')) : undefined;
-  if (cacheFile && fs.existsSync(cacheFile)) return fs.readFileSync(cacheFile, 'utf8');
-  const response = await fetch(url, { signal: AbortSignal.timeout(60_000) });
-  if (response.status === 404) return undefined;
-  if (!response.ok) throw new Error(`GET ${url} -> ${response.status}`);
-  const body = await response.text();
-  if (cacheFile) {
-    fs.mkdirSync(cacheDir, { recursive: true });
-    fs.writeFileSync(cacheFile, body);
-  }
-  return body;
-}
 
 /** Joins a `$Function`/`$Method`/`$Object` declaration that wraps over several lines. */
 function declaration(lines, start) {
@@ -63,6 +32,7 @@ function firstParagraph(lines, from) {
   const paragraph = [];
   for (let index = from; index < lines.length; index++) {
     const line = lines[index];
+    if (line.startsWith('$Restrict')) continue;
     if (line.startsWith('$')) break;
     if (!line.trim()) { if (paragraph.length) break; continue; }
     if (/^\s/.test(line) || /^(Example|Examples)\b/.test(line)) { if (paragraph.length) break; continue; }
@@ -118,18 +88,22 @@ function parseVcc(source) {
   return module;
 }
 
+/**
+ * Merges what each release has. `since` lists the releases that have the entry while the one they
+ * continue does not, `removedIn` those that dropped it; both are per project from Varnish Cache 8.0 on.
+ */
 function markVersions(perRelease, select) {
-  const merged = {};
-  RELEASES.forEach((release, position) => {
-    for (const [name, entry] of Object.entries(select(perRelease[position]))) {
-      merged[name] = { ...entry, firstSeen: merged[name]?.firstSeen ?? position, lastSeen: position };
-    }
-  });
+  const entries = perRelease.map(select);
+  const previous = RELEASES.map((release) => RELEASES.findIndex(({ target }) => target === release.after));
   const result = {};
-  for (const name of Object.keys(merged).sort()) {
-    const { firstSeen, lastSeen, ...entry } = merged[name];
-    if (firstSeen > 0) entry.since = RELEASES[firstSeen].target;
-    if (lastSeen < RELEASES.length - 1) entry.removedIn = RELEASES[lastSeen + 1].target;
+  for (const name of Array.from(new Set(entries.flatMap(Object.keys))).sort()) {
+    const has = (index) => name in entries[index];
+    const changedTo = (present) => RELEASES.filter((_, index) => previous[index] >= 0 && has(index) === present && has(previous[index]) !== present).map(({ target }) => target);
+    const entry = { ...entries.findLast((entry) => name in entry)[name] };
+    const since = has(0) ? [] : changedTo(true);
+    const removedIn = changedTo(false);
+    if (since.length) entry.since = since;
+    if (removedIn.length) entry.removedIn = removedIn;
     result[name] = entry;
   }
   return result;
@@ -140,19 +114,17 @@ async function buildCatalog(cacheDir) {
   for (const name of MODULES) {
     const perRelease = [];
     for (const release of RELEASES) {
-      const source = await fetchText(`${API}/raw/vmod/vmod_${name}.vcc?ref=${release.tag}`, cacheDir);
-      perRelease.push(source ? parseVcc(source) : { description: '', functions: {}, objects: {} });
+      const source = await fetchFile(release, `vmod/vmod_${name}.vcc`, cacheDir);
+      perRelease.push(source ? parseVcc(source) : undefined);
     }
-    const latest = perRelease[perRelease.length - 1];
-    const firstRelease = perRelease.findIndex((module) => module.description);
-    const objects = markVersions(perRelease, (module) => module.objects);
+    const { [name]: bundled } = markVersions(perRelease, (module) => module ? { [name]: { description: module.description } } : {});
+    const objects = markVersions(perRelease, (module) => module?.objects ?? {});
     for (const [objectName, object] of Object.entries(objects)) {
-      object.methods = markVersions(perRelease, (module) => module.objects[objectName]?.methods ?? {});
+      object.methods = markVersions(perRelease, (module) => module?.objects[objectName]?.methods ?? {});
     }
     modules[name] = {
-      description: latest.description,
-      ...(firstRelease > 0 ? { since: RELEASES[firstRelease].target } : {}),
-      functions: markVersions(perRelease, (module) => module.functions),
+      ...bundled,
+      functions: markVersions(perRelease, (module) => module?.functions ?? {}),
       objects,
     };
   }
@@ -160,28 +132,18 @@ async function buildCatalog(cacheDir) {
 }
 
 function render(modules) {
-  const sources = RELEASES.map((release) => `${release.tag}`).join(', ');
   return `// Generated by scripts/generate-vmods.cjs from the bundled VMOD .vcc files of
-// ${sources} (${API.replace('/api/v1/repos', '')}).
+// ${sources(RELEASES)}.
 // Do not edit by hand; run \`npm run vmods:generate\`.
 
-export interface VmodSymbol { signature: string; doc: string; since?: string; removedIn?: string; restrict?: string[] }
+import type { Target } from './model';
+
+export interface VmodSymbol { signature: string; doc: string; since?: readonly Target[]; removedIn?: readonly Target[]; restrict?: readonly string[] }
 export interface VmodObject extends VmodSymbol { methods: Record<string, VmodSymbol> }
-export interface Vmod { description: string; since?: string; functions: Record<string, VmodSymbol>; objects: Record<string, VmodObject> }
+export interface Vmod { description: string; since?: readonly Target[]; functions: Record<string, VmodSymbol>; objects: Record<string, VmodObject> }
 
 export const vmodCatalog: Record<string, Vmod> = ${JSON.stringify(modules, null, 2)};
 `;
-}
-
-function releaseKey(tag) {
-  const match = /^vinyl-cache-(\d+)\.(\d+)\.0$/.exec(tag);
-  return match ? Number(match[1]) * 1000 + Number(match[2]) : undefined;
-}
-
-async function newerReleases() {
-  const pinned = releaseKey(RELEASES[RELEASES.length - 1].tag);
-  const tags = JSON.parse(await fetchText(`${API}/tags?limit=50`));
-  return tags.map((tag) => tag.name).filter((name) => (releaseKey(name) ?? 0) > pinned);
 }
 
 async function main() {
@@ -194,8 +156,8 @@ async function main() {
   }
   const problems = [];
   if (fs.readFileSync(OUTPUT, 'utf8') !== output) problems.push(`${path.relative(process.cwd(), OUTPUT)} is out of date; run npm run vmods:generate.`);
-  const newer = await newerReleases();
-  if (newer.length) problems.push(`Upstream released ${newer.join(', ')}; add it to RELEASES in scripts/generate-vmods.cjs and a matching vcl.target.`);
+  const newer = newerReleases();
+  if (newer.length) problems.push(`Upstream released ${newer.join(', ')}; add it to RELEASES in scripts/upstream.cjs and a matching vcl.target.`);
   if (problems.length) {
     console.error(problems.join('\n'));
     process.exitCode = 1;

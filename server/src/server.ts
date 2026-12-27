@@ -31,7 +31,7 @@ import {
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import { TextDocuments } from 'vscode-languageserver/node';
 import { URI } from 'vscode-uri';
-import { builtinSubs, defaults, hoverMarkdown, returnActionsOf, stateOf, stringCompletions, Target, targetAtLeast, targetNames, variables, vmodCatalog, VmodObject, VmodSymbol, vmodSymbol } from './model';
+import { builtinSubs, defaults, hoverMarkdown, releaseNames, returnActionsOf, stateOf, stringCompletions, Target, targetIncludes, variables, vmodCatalog, VmodObject, VmodSymbol, vmodSymbol } from './model';
 import { formatVcl } from './formatter';
 import { removedActionFixes } from './removedActions';
 import { validateVclDocument } from './validation';
@@ -121,7 +121,7 @@ connection.onCompletion((params: TextDocumentPositionParams): CompletionItem[] =
   const member = /(?<![\w.])([A-Za-z_]\w*)\.[\w]*$/.exec(line);
   const module = member && vmodCatalog[member[1]];
   if (module) {
-    const available = (symbol: VmodSymbol): boolean => !symbol.removedIn || !targetAtLeast(settings.target, symbol.removedIn);
+    const available = (symbol: VmodSymbol): boolean => !symbol.removedIn || !targetIncludes(settings.target, symbol.removedIn);
     return [
       ...Object.entries(module.functions).filter(([, symbol]) => available(symbol)).map(([label, symbol]) => vmodItem(label, CompletionItemKind.Function, symbol)),
       ...Object.entries(module.objects).map(([label, symbol]) => vmodItem(label, CompletionItemKind.Class, symbol)),
@@ -131,7 +131,7 @@ connection.onCompletion((params: TextDocumentPositionParams): CompletionItem[] =
   if (object) return Object.entries(object.methods).map(([label, symbol]) => vmodItem(label, CompletionItemKind.Method, symbol));
   const state = sub && stateOf(sub, settings.target);
   const availableVariables = Object.entries(variables)
-    .filter(([, info]) => (!info.since || targetAtLeast(settings.target, info.since)) && (!state || info.subs === '*' || info.subs.includes(state)))
+    .filter(([, info]) => (!info.since || targetIncludes(settings.target, info.since)) && (!state || info.subs === '*' || info.subs.includes(state)))
     .map(([label, info]) => item(label.replace('.*', ''), CompletionItemKind.Variable, info.doc));
   const subroutines = builtinSubs(settings.target);
   return [...availableVariables, ...subroutines.map(label => item(label, CompletionItemKind.Method, 'Built-in VCL subroutine')), ...['backend', 'acl', 'sub', 'include', 'import', 'set', 'unset', 'return'].map(label => item(label, CompletionItemKind.Keyword, 'VCL keyword'))];
@@ -212,8 +212,8 @@ function instanceObject(document: TextDocument, instance: string): VmodObject | 
 
 function vmodMarkdown(symbol: VmodSymbol): string {
   const notes = [
-    symbol.since && `Requires ${targetNames[symbol.since as Target]}.`,
-    symbol.removedIn && `Not available in ${targetNames[symbol.removedIn as Target]} and later.`,
+    symbol.since && `Requires ${releaseNames(symbol.since, settings.target)}.`,
+    symbol.removedIn && `Not available in ${releaseNames(symbol.removedIn, settings.target)} and later.`,
     symbol.restrict && `Restricted to: ${symbol.restrict.join(', ')}.`,
   ].filter(Boolean).join('  \n');
   return `\`\`\`vcl\n${symbol.signature}\n\`\`\`\n\n${symbol.doc}${notes ? `\n\n${notes}` : ''}`;

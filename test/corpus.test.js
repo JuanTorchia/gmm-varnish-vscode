@@ -34,11 +34,11 @@ test('validates more than 5,000 lines in under one second', () => {
 const vmodRoot = path.join(__dirname, 'fixtures', 'corpus', 'vinyl-cache-vmods');
 const vmodFixtures = fs.readdirSync(vmodRoot).filter((name) => name.endsWith('.vcl')).sort();
 
-test('validates 135 upstream Vinyl Cache 9.1 programs that use bundled VMODs without any diagnostic', () => {
+test.each(['varnish-9.1', 'vinyl-9.1'])('validates 135 upstream programs that use bundled VMODs without any diagnostic on %s', (target) => {
   expect(vmodFixtures).toHaveLength(135);
   for (const name of vmodFixtures) {
     const text = fs.readFileSync(path.join(vmodRoot, name), 'utf8');
     const document = TextDocument.create(`file:///corpus/${encodeURIComponent(name)}`, 'vcl', 1, text);
-    expect({ name, diagnostics: validateVclDocument(document, { ...defaults, target: 'vinyl-9.1' }) }).toEqual({ name, diagnostics: [] });
+    expect({ name, diagnostics: validateVclDocument(document, { ...defaults, target }) }).toEqual({ name, diagnostics: [] });
   }
 });

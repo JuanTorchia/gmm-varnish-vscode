@@ -1,11 +1,11 @@
 import { CodeAction, CodeActionKind, Diagnostic, Range, TextEdit } from 'vscode-languageserver/node';
 import { TextDocument } from 'vscode-languageserver-textdocument';
-import { stateOf, Target, targets } from './model';
+import { cache91, stateOf, Target, targets } from './model';
 import { tokenize } from './tokenizer';
 
 /** Built-in VCL actions that a later release removed. */
-export const removedActions: Record<string, { removedIn: Target }> = {
-  synthetic: { removedIn: 'vinyl-9.1' },
+export const removedActions: Record<string, { removedIn: readonly Target[] }> = {
+  synthetic: { removedIn: cache91 },
 };
 
 const bodyVariables: Record<string, string> = { vcl_synth: 'resp.body', vcl_backend_error: 'beresp.body' };
