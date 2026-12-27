@@ -13,12 +13,12 @@ const validate = (body, settings = vinyl91) =>
 const corpusRoot = path.join(__dirname, 'fixtures', 'corpus', 'vinyl-cache-9.1');
 const corpus = fs.readdirSync(corpusRoot).filter((name) => name.endsWith('.vcl')).sort();
 
-test('validates 14 upstream Vinyl Cache 9.1 programs that use the new variables without any diagnostic', () => {
+test.each(['varnish-9.1', 'vinyl-9.1'])('validates 14 upstream programs that use the variables new in 9.1 without any diagnostic on %s', (target) => {
   expect(corpus).toHaveLength(14);
   for (const name of corpus) {
     const text = fs.readFileSync(path.join(corpusRoot, name), 'utf8');
     const document = TextDocument.create(`file:///corpus/${encodeURIComponent(name)}`, 'vcl', 1, text);
-    expect({ name, diagnostics: validateVclDocument(document, vinyl91) }).toEqual({ name, diagnostics: [] });
+    expect({ name, diagnostics: validateVclDocument(document, { ...defaults, target }) }).toEqual({ name, diagnostics: [] });
   }
 });
 

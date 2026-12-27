@@ -1,6 +1,6 @@
 import { Diagnostic, DiagnosticSeverity, Range } from 'vscode-languageserver/node';
 import { TextDocument } from 'vscode-languageserver-textdocument';
-import { banVariables, builtinSubs, defaults, returnActionsOf, Settings, stateOf, subSince, targetAtLeast, targetNames, Target, variableInfo, vmodCatalog, vmodSymbol } from './model';
+import { banVariables, builtinSubs, cache90, cache91, defaults, releaseNames, returnActionsOf, Settings, stateOf, subSince, targetIncludes, targetNames, Target, variableInfo, vmodCatalog, vmodSymbol } from './model';
 import { findRemovedActions, maskLiterals, removedActionReplacement, removedActions } from './removedActions';
 import { tokenize } from './tokenizer';
 import { hasVersionHeader, ProgramContext, referencedNames } from './workspace';
@@ -24,7 +24,7 @@ export function validateVclDocument(document: TextDocument, settings: Settings =
   const imports = new Set<string>();
   const declaredBackends = new Set<string>();
   const instances = new Set(Array.from(text.matchAll(/\bnew\s+([A-Za-z_]\w*)\s*=/g), (match) => match[1]));
-  const vinyl = targetAtLeast(settings.target, 'vinyl-9.0');
+  const upgradeTo90 = settings.upgradeChecks && targetIncludes(settings.target, cache90);
   const reportUnresolved = !program || program.resolved;
 
   lines.forEach((line, lineNumber) => {
@@ -42,7 +42,7 @@ export function validateVclDocument(document: TextDocument, settings: Settings =
     if (imported) {
       imports.add(imported[1]);
       const since = vmodCatalog[imported[1]]?.since;
-      if (since && !targetAtLeast(settings.target, since)) diagnostics.push(diag(lineNumber, code.indexOf(imported[1]), imported[1].length, `vmod_${imported[1]} requires ${targetNames[since as Target]}.`, 'vcl-version'));
+      if (since && !targetIncludes(settings.target, since)) diagnostics.push(diag(lineNumber, code.indexOf(imported[1]), imported[1].length, `vmod_${imported[1]} requires ${releaseNames(since, settings.target)}.`, 'vcl-version'));
     }
     const backend = /^\s*backend\s+([A-Za-z_][\w]*)/.exec(code);
     if (backend) declaredBackends.add(backend[1]);
@@ -57,8 +57,8 @@ export function validateVclDocument(document: TextDocument, settings: Settings =
     for (const match of codeOutsideStrings.matchAll(/\b(?:req0?|bereq|beresp|resp|obj(?:_stale)?|client|server)\.[A-Za-z_][\w.-]*/g)) {
       const variable = match[0];
       const info = variableInfo(variable);
-      if (info?.since && !targetAtLeast(settings.target, info.since)) {
-        diagnostics.push(diag(lineNumber, match.index!, variable.length, `${variable} requires ${targetNames[info.since as Target]}.`, 'vcl-version'));
+      if (info?.since && !targetIncludes(settings.target, info.since)) {
+        diagnostics.push(diag(lineNumber, match.index!, variable.length, `${variable} requires ${releaseNames(info.since, settings.target)}.`, 'vcl-version'));
       }
       if (info && state && info.subs !== '*' && !info.subs.includes(state)) {
         diagnostics.push(diag(lineNumber, match.index!, variable.length, `${variable} is not available in ${currentSub}.`, 'vcl-variable-context'));
@@ -67,11 +67,11 @@ export function validateVclDocument(document: TextDocument, settings: Settings =
       if (mutation && info && !info.writable) {
         diagnostics.push(diag(lineNumber, match.index!, variable.length, `${variable} is read-only and cannot be ${mutation[1] === 'set' ? 'assigned' : 'unset'}.`, 'vcl-read-only'));
       }
-      if (vinyl && settings.upgradeChecks && variable === 'beresp.storage_hint') {
-        diagnostics.push(diag(lineNumber, match.index!, variable.length, 'beresp.storage_hint was removed in Vinyl Cache 9.0.', 'vinyl-9-removed-variable', DiagnosticSeverity.Error));
+      if (upgradeTo90 && variable === 'beresp.storage_hint') {
+        diagnostics.push(diag(lineNumber, match.index!, variable.length, `beresp.storage_hint was removed in ${releaseNames(cache90, settings.target)}.`, 'vinyl-9-removed-variable', DiagnosticSeverity.Error));
       }
-      if (vinyl && settings.upgradeChecks && variable === 'req.ttl') {
-        diagnostics.push(diag(lineNumber, match.index!, variable.length, 'req.ttl is deprecated in Vinyl Cache 9.0; use req.max_age.', 'vinyl-9-req-max-age', DiagnosticSeverity.Warning));
+      if (upgradeTo90 && variable === 'req.ttl') {
+        diagnostics.push(diag(lineNumber, match.index!, variable.length, `req.ttl is deprecated in ${releaseNames(cache90, settings.target)}; use req.max_age.`, 'vinyl-9-req-max-age', DiagnosticSeverity.Warning));
       }
     }
 
@@ -83,8 +83,8 @@ export function validateVclDocument(document: TextDocument, settings: Settings =
       const symbol = vmodSymbol(moduleName, functionName);
       if (!imports.has(moduleName) && !program?.imports.has(moduleName)) { if (reportUnresolved) diagnostics.push(diag(lineNumber, match.index!, moduleName.length, `Import ${moduleName} before calling ${name}().`, 'vcl-vmod-import')); }
       else if (!symbol) diagnostics.push(diag(lineNumber, match.index!, length, `Unknown ${moduleName} VMOD function ${functionName}().`, 'vcl-vmod-function'));
-      else if (symbol.since && !targetAtLeast(settings.target, symbol.since)) diagnostics.push(diag(lineNumber, match.index!, length, `${name}() requires ${targetNames[symbol.since as Target]}.`, 'vcl-version'));
-      else if (symbol.removedIn && targetAtLeast(settings.target, symbol.removedIn) && settings.upgradeChecks) {
+      else if (symbol.since && !targetIncludes(settings.target, symbol.since)) diagnostics.push(diag(lineNumber, match.index!, length, `${name}() requires ${releaseNames(symbol.since, settings.target)}.`, 'vcl-version'));
+      else if (symbol.removedIn && targetIncludes(settings.target, symbol.removedIn) && settings.upgradeChecks) {
         diagnostics.push(removedFunction(lineNumber, match.index!, length, name, settings.target, removedFunctionReplacements[name]));
       }
     }
@@ -92,7 +92,7 @@ export function validateVclDocument(document: TextDocument, settings: Settings =
     for (const ban of code.matchAll(/\bban\s*\(\s*"([^"]*)"/g)) {
       for (const match of ban[1].matchAll(/\bobj\.\w+/g)) {
         const since = banVariables[match[0]]?.since;
-        if (since && !targetAtLeast(settings.target, since)) diagnostics.push(diag(lineNumber, ban.index! + ban[0].length - ban[1].length + match.index!, match[0].length, `Banning on ${match[0]} requires ${targetNames[since as Target]}.`, 'vcl-version'));
+        if (since && !targetIncludes(settings.target, since)) diagnostics.push(diag(lineNumber, ban.index! + ban[0].length - ban[1].length + match.index!, match[0].length, `Banning on ${match[0]} requires ${releaseNames(since, settings.target)}.`, 'vcl-version'));
       }
     }
 
@@ -109,10 +109,10 @@ export function validateVclDocument(document: TextDocument, settings: Settings =
     if (currentSub && depth === 0) currentSub = undefined;
   });
 
-  if (settings.upgradeChecks && targetAtLeast(settings.target, 'vinyl-9.1')) diagnostics.push(...mappedAclEntries(document));
-  if (settings.upgradeChecks && Object.values(removedActions).some(({ removedIn }) => targetAtLeast(settings.target, removedIn))) {
+  if (settings.upgradeChecks && targetIncludes(settings.target, cache91)) diagnostics.push(...mappedAclEntries(document, settings.target));
+  if (settings.upgradeChecks && Object.values(removedActions).some(({ removedIn }) => targetIncludes(settings.target, removedIn))) {
     for (const { name, start, sub } of findRemovedActions(text)) {
-      if (!targetAtLeast(settings.target, removedActions[name].removedIn)) continue;
+      if (!targetIncludes(settings.target, removedActions[name].removedIn)) continue;
       const { line, character } = document.positionAt(start);
       diagnostics.push(removedFunction(line, character, name.length, name, settings.target, removedActionReplacement(sub)));
     }
@@ -137,7 +137,7 @@ export function validateVclDocument(document: TextDocument, settings: Settings =
 function reservedSubroutine(sub: string, target: Target): { message: string; code: string } | undefined {
   if (!sub.startsWith('vcl_') || stateOf(sub, target)) return undefined;
   const since = subSince(sub);
-  if (since && !targetAtLeast(target, since)) return { message: `${sub} requires ${targetNames[since]}.`, code: 'vcl-version' };
+  if (since.length && !targetIncludes(target, since)) return { message: `${sub} requires ${releaseNames(since, target)}.`, code: 'vcl-version' };
   const suggestion = builtinSubs(target).find((name) => editDistance(sub, name) <= 2);
   return { message: `${sub} is not a built-in subroutine of ${targetNames[target]}; names starting with vcl_ are reserved.${suggestion ? ` Did you mean ${suggestion}?` : ''}`, code: 'vcl-reserved-subroutine' };
 }
@@ -156,8 +156,8 @@ function removedFunction(line: number, character: number, length: number, name: 
   return diag(line, character, length, `${name}() is not available in ${targetNames[target]}${replacement ? `; use ${replacement}` : ''}.`, 'vcl-removed-function', DiagnosticSeverity.Error);
 }
 
-/** ACL entries `::<IPv4>` and `::ffff:<IPv4>`: Vinyl Cache 9.1 rewrites such client addresses to IPv4 before matching. */
-function mappedAclEntries(document: TextDocument): Diagnostic[] {
+/** ACL entries `::<IPv4>` and `::ffff:<IPv4>`: Varnish and Vinyl Cache 9.1 rewrite such client addresses to IPv4 before matching. */
+function mappedAclEntries(document: TextDocument, target: Target): Diagnostic[] {
   const text = document.getText();
   const code = maskLiterals(text);
   const acls = Array.from(code.matchAll(/\bacl\s+[A-Za-z_][^{};]*\{[^}]*/g), (match) => ({ start: match.index, end: match.index + match[0].length }));
@@ -171,7 +171,7 @@ function mappedAclEntries(document: TextDocument): Diagnostic[] {
     const prefix = mask ? Number(mask[1]) - 96 : undefined;
     const replacement = prefix === undefined ? `"${address[2]}"` : prefix >= 0 ? `"${address[2]}"/${prefix}` : 'an IPv4 entry';
     const { line, character } = document.positionAt(token.start);
-    return [diag(line, character, literal.length, `"${address[1]}" no longer matches in Vinyl Cache 9.1, which rewrites these addresses to IPv4; use ${replacement}.`, 'vinyl-9-acl-ipv4-mapped')];
+    return [diag(line, character, literal.length, `"${address[1]}" no longer matches in ${releaseNames(cache91, target)}, which rewrites these addresses to IPv4; use ${replacement}.`, 'vinyl-9-acl-ipv4-mapped')];
   });
 }
 

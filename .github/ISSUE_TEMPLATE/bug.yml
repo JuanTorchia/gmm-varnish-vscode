@@ -17,7 +17,7 @@ body:
     validations: { required: true }
   - type: dropdown
     id: target
-    attributes: { label: VCL target, options: [Varnish 4.0, Varnish 4.1, Varnish 7.7, Vinyl 9.0] }
+    attributes: { label: VCL target, options: [Varnish 4.0, Varnish 4.1, Varnish 7.7, Varnish 8.0, Varnish 9.0, Varnish 9.1, Vinyl 9.0, Vinyl 9.1] }
     validations: { required: true }
   - type: textarea
     id: sample

@@ -42,6 +42,8 @@ test.each([
   ['varnish-4.1', 'varnish-4.1.11.vcl'],
   ['varnish-7.7', 'varnish-7.7.3.vcl'],
   ['varnish-8.0', 'varnish-8.0.2.vcl'],
+  ['varnish-9.0', 'varnish-9.0.5.vcl'],
+  ['varnish-9.1', 'varnish-9.1.1.vcl'],
   ['vinyl-9.0', 'vinyl-cache-9.0.2.vcl'],
   ['vinyl-9.1', 'vinyl-cache-9.1.0.vcl'],
 ])('validates the upstream builtin.vcl of %s without any diagnostic', (target, name) => {
@@ -50,7 +52,7 @@ test.each([
 });
 
 test('offers a target per supported release', () => {
-  expect(targets).toEqual(['varnish-4.0', 'varnish-4.1', 'varnish-7.7', 'varnish-8.0', 'vinyl-9.0', 'vinyl-9.1']);
+  expect(targets).toEqual(['varnish-4.0', 'varnish-4.1', 'varnish-7.7', 'varnish-8.0', 'varnish-9.0', 'varnish-9.1', 'vinyl-9.0', 'vinyl-9.1']);
 });
 
 test('warns about vcl_* subroutines the target does not define', () => {
@@ -87,7 +89,7 @@ const refresh = [
   '}',
 ].join('\n');
 
-test.each(['varnish-8.0', 'vinyl-9.0', 'vinyl-9.1'])('accepts its returns and variables on %s', (target) => {
+test.each(['varnish-8.0', 'varnish-9.0', 'varnish-9.1', 'vinyl-9.0', 'vinyl-9.1'])('accepts its returns and variables on %s', (target) => {
   expect(validate(refresh, target)).toEqual([]);
 });
 

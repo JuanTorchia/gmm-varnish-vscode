@@ -26,6 +26,9 @@ jobs:
       - run: npm run docs:settings:check
       - run: npm run compile
       - run: npm test
+      - name: Compare the diagnostics with varnishd 9.0 and 9.1 (Docker)
+        if: matrix.os == 'ubuntu-latest'
+        run: npm run varnishd:check
       - run: npm run build
       - name: Integration tests (VS Code 1.110, Linux)
         if: matrix.os == 'ubuntu-latest'

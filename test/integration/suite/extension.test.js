@@ -34,6 +34,21 @@ suite('VCL Config extension', () => {
     });
   }
 
+  test('applies the Varnish Cache 9.1 target', async () => {
+    const config = vscode.workspace.getConfiguration('vcl');
+    const original = config.inspect('target').workspaceValue;
+    await config.update('target', 'varnish-9.1', vscode.ConfigurationTarget.Workspace);
+    try {
+      const document = await vscode.workspace.openTextDocument(path.resolve(__dirname, '../../fixtures/varnishd-9/synthetic.vcl'));
+      await vscode.window.showTextDocument(document);
+      const diagnostics = await waitFor(() => vscode.languages.getDiagnostics(document.uri), (items) => items.length > 0);
+      assert.deepEqual(diagnostics.map((diagnostic) => String(diagnostic.code)), ['vcl-removed-function', 'vcl-removed-function']);
+      assert.match(diagnostics[0].message, /Varnish Cache 9\.1/);
+    } finally {
+      await config.update('target', original, vscode.ConfigurationTarget.Workspace);
+    }
+  });
+
   test('registers the GitHub links command', async () => {
     assert.ok((await vscode.commands.getCommands(true)).includes('vcl.openGitHub'));
   });

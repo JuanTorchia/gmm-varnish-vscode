@@ -29,8 +29,10 @@ node scripts/import-varnish-corpus.cjs /path/to/vinyl-cache test/fixtures/corpus
 ```
 
 `builtin/` contains the `builtin.vcl` of each release that a `vcl.target` follows (`varnish-4.0.5`,
-`varnish-4.1.11`, `varnish-7.7.3`, `varnish-8.0.2`, `vinyl-cache-9.0.2`, `vinyl-cache-9.1.0`), from
-`bin/varnishd/builtin.vcl` or `bin/vinyld/builtin.vcl` of https://code.vinyl-cache.org/vinyl-cache/vinyl-cache.
+`varnish-4.1.11`, `varnish-7.7.3`, `varnish-8.0.2`, `varnish-9.0.5`, `varnish-9.1.1`, `vinyl-cache-9.0.2`,
+`vinyl-cache-9.1.0`), from
+`bin/varnishd/builtin.vcl` or `bin/vinyld/builtin.vcl` of https://code.vinyl-cache.org/vinyl-cache/vinyl-cache
+(https://github.com/varnish/varnish for `varnish-9.*`).
 `scripts/generate-builtins.cjs` reads the same files. Two-clause BSD license.
 
 `real-world/laradock-default.vcl` is `varnish/default.vcl` of
