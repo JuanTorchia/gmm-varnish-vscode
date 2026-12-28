@@ -2,14 +2,28 @@
 
 ## Unreleased
 
-- Add the Varnish Cache 9.0 and 9.1 targets (`vcl.target: varnish-9.0` and `varnish-9.1`), the releases of the official `varnish` Docker image. On `varnish-9.1`, `synthetic()` is reported as removed with its quick fix, `sub vcl_req_range` is accepted, and the other checks and additions of the 9.x releases apply as on Vinyl Cache 9.
-- Add the `tls` VMOD of Varnish Cache 9 (`tls.is_tls()`, `tls.version()`, `tls.cipher()`, `tls.ja3()` and the rest) to completion, hover and validation. Vinyl Cache and older targets report it.
-- Messages name the release of the selected project, or both when either has the feature: `req0.url requires Varnish Cache 9.1 or Vinyl Cache 9.1.` on Varnish Cache 8.0.
+## 0.6.0 - 2026-12-28
+
+### Varnish Cache 9
+
+- Add the `varnish-9.0` and `varnish-9.1` values to `vcl.target`. The official `varnish` Docker image runs Varnish Cache 9.1: select `varnish-9.1` for it.
+- On `varnish-9.1`, report the removed `synthetic()` action, with a quick fix, and accept `sub vcl_req_range`.
+- Apply the upgrade checks and new variables of the 9.x releases to the Varnish Cache 9 targets as well as to Vinyl Cache 9.
+- Add the `tls` VMOD of Varnish Cache 9 (`tls.is_tls()`, `tls.version()`, `tls.cipher()`, `tls.ja3()` and the rest) to completion, hover and validation. It is reported on Vinyl Cache and on older targets.
+
+### Diagnostics and hover
+
+- Messages about newer features name the release you need for the selected project, or both when either has the feature: `req0.url requires Varnish Cache 9.1 or Vinyl Cache 9.1.`
 - Hover shows the missing descriptions of `std.rfc_ttl()` and the `h2` functions.
-- Document the public quality evidence and stable release policy: changes accumulate on `main`, releases are limited to Mondays and at most one per week, CI, CodeQL, corpus, and upstream drift checks must pass, and only a disclosed CVE or critical crash may bypass the cadence. No pre-release channel is configured.
-- Format Document indents the continuation lines of a condition or call split over several lines one level while its parenthesis is open, instead of flattening them to the column of the statement.
-- Format Document uses tabs when the editor is set to indent with tabs. It always wrote spaces.
-- New extension icon, part of the shared GMM icon set.
+
+### Formatter
+
+- Indent the continuation lines of a condition or call split over several lines, instead of flattening them to the column of the statement.
+- Use tabs when the editor is set to indent with tabs. Format Document always wrote spaces before.
+
+### Appearance
+
+- New extension icon.
 
 ## 0.5.7 — 2026-12-21
 
