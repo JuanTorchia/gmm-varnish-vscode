@@ -49,6 +49,27 @@ suite('VCL Config extension', () => {
     }
   });
 
+  test('offers to report a false positive after the fix, with only the rule ID', async () => {
+    const config = vscode.workspace.getConfiguration('vcl');
+    const original = config.inspect('target').workspaceValue;
+    await config.update('target', 'varnish-9.1', vscode.ConfigurationTarget.Workspace);
+    try {
+      const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'vcl-report-')), 'default.vcl');
+      fs.writeFileSync(file, 'vcl 4.1;\nsub vcl_synth {\n    synthetic("secret-body");\n}\n');
+      const document = await vscode.workspace.openTextDocument(file);
+      await vscode.window.showTextDocument(document);
+      const [diagnostic] = await waitFor(() => vscode.languages.getDiagnostics(document.uri), (items) => items.length > 0);
+      const actions = await vscode.commands.executeCommand('vscode.executeCodeActionProvider', document.uri, diagnostic.range, 'quickfix');
+      // VS Code may append its own actions after the ones of the extension.
+      assert.deepEqual(actions.slice(0, 2).map((action) => action.title), ['Replace synthetic() with set resp.body += "..."', 'Report false positive (vcl-removed-function)']);
+      assert.deepEqual(actions.filter((action) => action.isPreferred), [actions[0]]);
+      assert.deepEqual([actions[1].command.command, actions[1].command.arguments], ['vcl.reportFalsePositive', ['vcl-removed-function']]);
+      assert.ok((await vscode.commands.getCommands(true)).includes('vcl.reportFalsePositive'));
+    } finally {
+      await config.update('target', original, vscode.ConfigurationTarget.Workspace);
+    }
+  });
+
   test('registers the GitHub links command', async () => {
     assert.ok((await vscode.commands.getCommands(true)).includes('vcl.openGitHub'));
   });

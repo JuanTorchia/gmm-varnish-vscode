@@ -1,0 +1,28 @@
+name: False positive
+description: A diagnostic is wrong for VCL that Varnish or Vinyl Cache accepts.
+title: "False positive: "
+labels: [bug, needs-triage, "area:validation"]
+body:
+  - type: markdown
+    attributes:
+      value: "**Report false positive** in the editor fills in the first three fields and nothing else. Do not include secrets, internal hostnames or full production files."
+  - type: input
+    id: rule
+    attributes: { label: Rule, description: The code shown next to the message in the Problems panel., placeholder: vcl-variable-context }
+    validations: { required: true }
+  - type: input
+    id: extension-version
+    attributes: { label: Extension version, placeholder: "0.6.1" }
+    validations: { required: true }
+  - type: input
+    id: target
+    attributes: { label: VCL target, description: "The release selected in `vcl.target`. If your server runs another one, add it.", placeholder: Varnish Cache 9.1 }
+    validations: { required: true }
+  - type: textarea
+    id: sample
+    attributes: { label: Minimal VCL sample, render: vcl, description: "Only the lines needed to get the diagnostic, with made-up names and addresses." }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: Why the diagnostic is wrong, description: "For example, the output of `varnishd -C -f` or a link to the documentation." }
+    validations: { required: true }

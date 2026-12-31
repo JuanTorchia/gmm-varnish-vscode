@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Diagnostics
+
+- Add **Report false positive** to the quick fix menu of every diagnostic. It opens a GitHub issue form in the browser with the rule ID, the extension version and the `vcl.target` release, and nothing from your file. It comes after the other quick fixes and is never the preferred one.
+
 ## 0.6.1 - 2026-12-31
 
 ### Security

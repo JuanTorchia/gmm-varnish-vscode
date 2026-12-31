@@ -5,6 +5,28 @@ import { findRemovedActions, maskLiterals, removedActionReplacement, removedActi
 import { tokenize } from './tokenizer';
 import { hasVersionHeader, ProgramContext, referencedNames } from './workspace';
 
+export const diagnosticSource = 'VCL Config';
+
+/** Every rule of the linter: the codes its diagnostics can have. */
+export const ruleIds = [
+  'vcl-deprecated',
+  'vcl-parse',
+  'vcl-read-only',
+  'vcl-removed-function',
+  'vcl-reserved-subroutine',
+  'vcl-return-action',
+  'vcl-unused-backend',
+  'vcl-variable-context',
+  'vcl-version',
+  'vcl-version-header',
+  'vcl-vmod-function',
+  'vcl-vmod-import',
+  'vinyl-9-acl-ipv4-mapped',
+  'vinyl-9-removed-variable',
+  'vinyl-9-req-max-age',
+] as const;
+export type RuleId = typeof ruleIds[number];
+
 const removedFunctionReplacements: Record<string, string> = {
   'std.real2integer': 'std.integer(real=...)',
   'std.real2time': 'std.time(real=...)',
@@ -134,7 +156,7 @@ export function validateVclDocument(document: TextDocument, settings: Settings =
 }
 
 /** varnishd rejects `sub vcl_*` unless builtin.vcl of the release defines it (lib/libvcc/vcc_parse.c). */
-function reservedSubroutine(sub: string, target: Target): { message: string; code: string } | undefined {
+function reservedSubroutine(sub: string, target: Target): { message: string; code: RuleId } | undefined {
   if (!sub.startsWith('vcl_') || stateOf(sub, target)) return undefined;
   const since = subSince(sub);
   if (since.length && !targetIncludes(target, since)) return { message: `${sub} requires ${releaseNames(since, target)}.`, code: 'vcl-version' };
@@ -175,8 +197,8 @@ function mappedAclEntries(document: TextDocument, target: Target): Diagnostic[] 
   });
 }
 
-function diag(line: number, character: number, length: number, message: string, code: string, severity: DiagnosticSeverity = DiagnosticSeverity.Warning): Diagnostic {
-  return { range: Range.create(line, Math.max(0, character), line, Math.max(0, character) + Math.max(1, length)), message, code, severity, source: 'VCL Config' };
+function diag(line: number, character: number, length: number, message: string, code: RuleId, severity: DiagnosticSeverity = DiagnosticSeverity.Warning): Diagnostic {
+  return { range: Range.create(line, Math.max(0, character), line, Math.max(0, character) + Math.max(1, length)), message, code, severity, source: diagnosticSource };
 }
 
 function escapeRegExp(value: string): string {

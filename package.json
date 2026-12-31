@@ -176,7 +176,7 @@
     "compile": "tsc -b",
     "build": "npm run build:client && npm run build:server",
     "build:client": "esbuild client/src/extension.ts --bundle --outfile=client/out/extension.js --external:vscode --format=cjs --platform=node",
-    "build:server": "esbuild server/src/server.ts --bundle --outfile=server/out/server.js --format=cjs --platform=node",
+    "build:server": "node scripts/build-server.cjs",
     "lint": "eslint .",
     "test": "jest --runInBand",
     "test:unit": "jest --runInBand",

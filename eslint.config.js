@@ -16,8 +16,8 @@ module.exports = [
     languageOptions: {
       globals: {
         module: 'readonly', require: 'readonly', __dirname: 'readonly',
-        process: 'readonly', console: 'readonly', performance: 'readonly', setTimeout: 'readonly', fetch: 'readonly', AbortSignal: 'readonly',
-        test: 'readonly', expect: 'readonly', suite: 'readonly', beforeAll: 'readonly',
+        process: 'readonly', console: 'readonly', performance: 'readonly', setTimeout: 'readonly', fetch: 'readonly', URL: 'readonly', AbortSignal: 'readonly',
+        test: 'readonly', expect: 'readonly', suite: 'readonly', beforeAll: 'readonly', afterEach: 'readonly', afterAll: 'readonly', describe: 'readonly',
       },
     },
   },
