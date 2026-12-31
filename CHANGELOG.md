@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.6.1 - 2026-12-31
+
+### Security
+
+- Update the root and client lockfiles from `minimatch` 11.0.12 to 11.0.31, fixing GHSA-p9q2-3w37-w9wr.
+- Update the root development-tooling override from `glob` 14.0.6 to 15.0.14, fixing GHSA-hp5p-9wvv-f553, GHSA-c2rc-mfgr-7g6v, GHSA-ph72-6qx5-m2gq and GHSA-w4g8-mp59-hhc3 across the Mocha and Jest dependency chains.
+- This emergency patch bypasses the Monday release cadence because the disclosed advisories affect the locked development-tooling graph in 0.6.0. The VSIX does not bundle these root development dependencies. Completed checks include npm 12 clean installs and audits, lint, type-checking, 141 unit and corpus tests, Varnish 9.0/9.1 checks, VS Code 1.110 and stable integration tests, build and VSIX inspection, CI on Linux, macOS and Windows, dependency review, CodeQL and VMOD catalog drift on the tagged commit. No release checks were omitted.
+
 ## 0.6.0 - 2026-12-28
 
 ### Varnish Cache 9
