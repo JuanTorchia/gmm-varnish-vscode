@@ -106,9 +106,13 @@ Confirm the file uses the `.vcl` extension and the language mode is **VCL**. Run
 
 Set `vcl.trace.server` to `messages` or `verbose`, reproduce the problem, and copy the relevant output. Remove hostnames, secrets and internal paths before sharing it.
 
+### How do I report a false positive?
+
+Open the quick fix menu on the diagnostic and choose **Report false positive**. It opens an issue form in the browser with the rule ID, the extension version and the `vcl.target` release. You write the rest: add the smallest VCL that reproduces it, without secrets or internal hostnames.
+
 ### Does the extension upload my configuration?
 
-No. It collects no telemetry, contacts no configured backend, and analyzes files locally in the bundled language server.
+No. It collects no telemetry, contacts no configured backend, and analyzes files locally in the bundled language server. **Report false positive** opens a GitHub page with the rule ID and two versions in the address, only when you choose it.
 
 ### Why did VCL Config ask me for a rating?
 

@@ -14,6 +14,7 @@ import {
   DocumentFormattingParams,
   DocumentSymbol,
   DocumentSymbolParams,
+  ExecuteCommandParams,
   Hover,
   HoverParams,
   InitializeParams,
@@ -32,16 +33,21 @@ import { TextDocument } from 'vscode-languageserver-textdocument';
 import { TextDocuments } from 'vscode-languageserver/node';
 import { URI } from 'vscode-uri';
 import { builtinSubs, defaults, hoverMarkdown, releaseNames, returnActionsOf, stateOf, stringCompletions, Target, targetIncludes, variables, vmodCatalog, VmodObject, VmodSymbol, vmodSymbol } from './model';
+import { falsePositiveIssueUrl, falsePositiveReports, reportFalsePositiveCommand } from './falsePositive';
 import { formatVcl } from './formatter';
 import { removedActionFixes } from './removedActions';
 import { validateVclDocument } from './validation';
 import { findVclFiles, maxIndexedFileBytes, VclWorkspace } from './workspace';
+
+/** Compiled in by scripts/build-server.cjs. */
+declare const EXTENSION_VERSION: string;
 
 const connection = createConnection(ProposedFeatures.all);
 const documents = new TextDocuments<TextDocument>(TextDocument);
 let settings = defaults;
 let canConfigure = false;
 let canWatchFiles = false;
+let canOpenBrowser = false;
 let workspaceRoots: string[] = [];
 const workspace = new VclWorkspace();
 
@@ -49,6 +55,7 @@ const workspace = new VclWorkspace();
 connection.onInitialize((params: InitializeParams): InitializeResult => {
   canConfigure = Boolean(params.capabilities.workspace?.configuration);
   canWatchFiles = Boolean(params.capabilities.workspace?.didChangeWatchedFiles?.dynamicRegistration);
+  canOpenBrowser = Boolean(params.capabilities.window?.showDocument?.support);
   const folders = params.workspaceFolders?.map((folder) => folder.uri) ?? (params.rootUri ? [params.rootUri] : []);
   workspaceRoots = folders.map((uri) => URI.parse(uri)).filter((uri) => uri.scheme === 'file').map((uri) => uri.fsPath);
   return { capabilities: {
@@ -57,6 +64,7 @@ connection.onInitialize((params: InitializeParams): InitializeResult => {
     hoverProvider: true, definitionProvider: true, documentSymbolProvider: true,
     documentFormattingProvider: true,
     codeActionProvider: { codeActionKinds: [CodeActionKind.QuickFix] },
+    ...(canOpenBrowser && { executeCommandProvider: { commands: [reportFalsePositiveCommand] } }),
   } };
 });
 
@@ -183,7 +191,14 @@ connection.onDocumentFormatting((params: DocumentFormattingParams): TextEdit[] =
 
 connection.onCodeAction((params: CodeActionParams): CodeAction[] => {
   const document = documents.get(params.textDocument.uri);
-  return document ? removedActionFixes(document, params.context.diagnostics) : [];
+  if (!document) return [];
+  return [...removedActionFixes(document, params.context.diagnostics), ...(canOpenBrowser ? falsePositiveReports(params.context) : [])];
+});
+
+connection.onExecuteCommand(async (params: ExecuteCommandParams): Promise<void> => {
+  if (params.command !== reportFalsePositiveCommand) return;
+  const uri = falsePositiveIssueUrl(params.arguments?.[0], EXTENSION_VERSION, settings.target);
+  if (uri) await connection.window.showDocument({ uri, external: true });
 });
 
 function subAt(document: TextDocument, line: number): string | undefined {
